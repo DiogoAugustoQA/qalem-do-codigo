@@ -176,6 +176,7 @@ const SHOPPING_URL_PATTERNS: RegExp[] = [
   /\/(good-)?deals?\b/i,
   /\/buying-guides?\b/i,
   /\/gift-guides?\b/i,
+  /\/gifts?\b/i,
   /\/shopping\b/i,
   /\/commerce\b/i,
   /\/coupons?\b/i,
@@ -183,6 +184,7 @@ const SHOPPING_URL_PATTERNS: RegExp[] = [
   /dealmaster/i,
   /\/sponsored\b/i,
   /\/affiliate\b/i,
+  /\/entertainment\b/i,
 ];
 
 const SHOPPING_CATEGORY_PATTERNS: RegExp[] = [
@@ -202,9 +204,9 @@ const SHOPPING_TEXT_PATTERNS: RegExp[] = [
   /\b(on\s+sale|lowest\s+price|best\s+price|record[- ]low|all[- ]time\s+low|price\s+drop|price\s+cut)\b/i,
   /\b(save\s*(up\s+to\s+)?\$?\d+|\d+%\s*off|\$\d+\s*off|discount(?:ed|s)?|coupon(?:s)?|promo\s+code|clearance)\b/i,
   /\b(black\s+friday|cyber\s+monday|prime\s+day|prime\s+big\s+deal|labor\s+day\s+sale|memorial\s+day\s+sale)\b/i,
-  /\b(gift\s+guide|buying\s+guide|where\s+to\s+buy|best\s+[\w\s-]{1,28}\s+to\s+buy|shop\s+now|limited[- ]time\s+offer)\b/i,
+  /\b(gift\s+guide|gift\s+ideas?|holiday\s+gifts?|best\s+gifts?|buying\s+guide|where\s+to\s+buy|best\s+[\w\s-]{1,28}\s+to\s+buy|favorite\s+[\w\s-]{1,24}\s+things|shop\s+now|limited[- ]time\s+offer)\b/i,
   /\b(amazon|walmart|best\s+buy|target|costco)\s+(is\s+selling|has|deal|sale|discount|offers?)\b/i,
-  /\b(promo[çc][ãa]o|desconto|cupom|oferta\s+imperd[ií]vel|melhor\s+pre[çc]o|guia\s+de\s+compras)\b/i,
+  /\b(promo[çc][ãa]o|desconto|cupom|oferta\s+imperd[ií]vel|melhor\s+pre[çc]o|guia\s+de\s+(compras|presentes))\b/i,
 ];
 
 // Relevance allowlist for generalist tech feeds

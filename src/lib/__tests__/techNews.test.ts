@@ -42,6 +42,15 @@ test("isShoppingOrPromoItem blocks deals, discounts, buying guides, and affiliat
 
   assert.equal(
     isShoppingOrPromoItem({
+      title: "Our favorite Installer things of 2026",
+      summary: "The gadgets and apps we loved this year.",
+      url: "https://www.theverge.com/tech/1059462/best-things-installer-2026",
+    }),
+    true
+  );
+
+  assert.equal(
+    isShoppingOrPromoItem({
       title: "Playwright 1.52 introduces faster accessibility assertions",
       summary: "New built-in WCAG checks help QA teams catch issues earlier.",
       url: "https://testing.googleblog.com/2026/12/playwright-a11y",
