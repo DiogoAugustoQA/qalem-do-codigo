@@ -1,6 +1,17 @@
+"use client";
+
 import React from "react";
+import { useLocale } from "@/context/LocaleContext";
+import { Locale } from "@/i18n/config";
+
+const TAGLINE: Record<Locale, string> = {
+  pt: "Tecnologia • Pessoas • Propósito",
+  en: "Technology • People • Purpose",
+  es: "Tecnología • Personas • Propósito",
+};
 
 export function BrandLogo({ size = 36 }: { size?: number }) {
+  const locale = useLocale();
   return (
     <span className="inline-flex items-center gap-2.5 select-none">
       <svg
@@ -70,7 +81,7 @@ export function BrandLogo({ size = 36 }: { size?: number }) {
           className="text-[10px] font-mono uppercase tracking-widest mt-0.5"
           style={{ color: "var(--text-muted)" }}
         >
-          Tecnologia • Pessoas • Propósito
+          {TAGLINE[locale]}
         </span>
       </span>
     </span>

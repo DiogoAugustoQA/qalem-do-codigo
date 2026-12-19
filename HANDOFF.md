@@ -8,28 +8,27 @@
 
 ## 1. Status Atual (O que está pronto e validado)
 
-* **Build & Tipagem:** Validado com `npx tsc --noEmit` (zero erros) e `next build` funcional (todas as rotas pré-renderizadas estaticamente).
-* **Servidor Local:** Next.js dev server rodando em `http://localhost:3000` (e acessível na rede local via IP da máquina para testar no celular).
+* **Build & Tipagem:** Validado com `npm.cmd run build` (51/51 páginas estáticas pré-renderizadas via SSG + Middleware) e `npx.cmd tsc --noEmit` (zero erros).
+* **Multilíngue Completo (PT-BR · EN · ES):**
+  * Rotas por idioma com URLs limpas via `src/middleware.ts` e `src/app/[locale]/...`:
+    * Português (padrão): `/`, `/edicoes`, `/labs`, `/kids`, `/sobre`
+    * Inglês: `/en`, `/en/edicoes`, `/en/labs`, `/en/kids`, `/en/sobre`
+    * Espanhol: `/es`, `/es/edicoes`, `/es/labs`, `/es/kids`, `/es/sobre`
+  * Seletor `PT | EN | ES` na barra superior (`Navbar.tsx`) e menu mobile, `<html lang>` dinâmico, `hreflang`, metadados SEO e Open Graph dinâmicos (`[locale]/opengraph-image.tsx`) nos 3 idiomas.
+  * Todos os **11 artigos completos**, **3 Laboratórios de QA**, **QAlém Kids (4 jogos)**, **Sobre**, **Mapa de Leitores** e **Novidades** traduzidos e adaptados em PT, EN e ES.
+* **Mapa da Comunidade — De Onde Vêm os Leitores (`src/components/AudienceMap.tsx` + `src/data/audience.ts`):**
+  * Visualização SVG interativa e acessível (respeitando os 3 temas OKLCH + Alto Contraste + Modo Foco) mostrando distribuição por país, principais regiões/cidades e perfis profissionais da audiência no LinkedIn.
+* **Seção Novidades & Últimas Atualizações (`src/components/LatestUpdates.tsx` + `src/data/updates.ts`):**
+  * Changelog editorial na Home (`/#novidades`) nos 3 idiomas, com badges por categoria e links diretos.
+* **Rodapé limpo (`src/components/Footer.tsx`):**
+  * Removida a menção técnica sobre a stack de construção do site no rodapé.
 * **Design System & Conforto Cognitivo (`src/context/CognitiveContext.tsx` + `src/app/globals.css`):**
   * 3 temas acessíveis em `OKLCH`: **Escuro (Brand Navy)**, **Claro Editorial** e **Alto Contraste (WCAG AAA)**.
-  * Controle de escala de fonte (`A`, `A+`, `A++`), **Modo Foco** (reduz estímulos visuais), **Modo Raio-X QA** (revela anotações de acessibilidade e heurísticas) e botão **Tela cheia** na barra superior e nos jogos.
-* **Acervo Editorial + Backup Completo das 11 Edições de 2026:**
-  * Metadados, resumos, citações e checklists interativos em `src/data/editions.ts`.
-  * Cópia fiel na íntegra de todos os 11 artigos do LinkedIn em `src/data/articleBackupsBatch1.ts`, `src/data/articleBackupsBatch2.ts` e `src/data/articleBackups.ts`.
-  * Páginas individuais `/edicoes/[slug]` com barra de progresso de leitura, botão **Baixar Backup (.md)** e CTA convidando para comentar no LinkedIn.
-* **3 Laboratórios Interativos de QA (`/labs`):**
-  * **Calculadora NASA-TLX** (`NasaTlxLab.tsx`): 6 sliders, gráfico Radar SVG em tempo real, diagnóstico e exportação em Markdown.
-  * **Desafio "A Beleza Engana"** (`BelezaEnganaLab.tsx`): 5 bugs sutis escondidos em uma UI SaaS.
-  * **Simulador de Empatia Digital** (`EmpathySimulatorLab.tsx`): filtros de timeout cruel (20s), baixa visão, dificuldade motora e fadiga de decisão.
-* **QAlém Kids — Jogos Mobile & Web (`/kids`):**
-  * 4 jogos pontuados pensados para toque/swipe no celular e clique/teclado no PC (`KidsGames.tsx`):
-    1. **Esmaga-Bug!** (Teste Exploratório — toque rápido + combos + pontuação flutuante)
-    2. **Pista do Robô!** (Valores-Limite / Edge Cases — robô animado reagindo a cada comando)
-    3. **Swipe do Escudo!** (Dark Patterns — cartas arrastáveis no dedo esquerda/direita + botões acessíveis)
-    4. **Ajude a Vovó!** (Acessibilidade — celular animado transformado pelos 4 poderes)
-  * **Motor de Som (`src/lib/soundEngine.ts`):** Web Audio API sintetizada (funciona offline e sem latência), com 4 melodias clássicas de domínio público, efeitos sonoros e botões independentes de **Música** e **Efeitos**.
-  * **Mascote Lupa-Bot (`MascoteLupaBot.tsx`)**, **Confetes (`ConfettiBurst.tsx`)**, **Tela cheia** (compatível com Desktop, Android e iOS), **Placar Top 10 local** (`leaderboard.ts`) e **Modo 2 Jogadores (1v1 em turnos)**.
-  * **PWA Manifest (`public/manifest.webmanifest`):** pronto para adicionar à tela inicial do celular.
+  * Controle de escala de fonte (`A`, `A+`, `A++`), **Modo Foco**, **Modo Raio-X QA** e botão **Tela cheia**.
+* **3 Laboratórios Interativos de QA (`/[locale]/labs`):**
+  * **Calculadora NASA-TLX**, **Desafio "A Beleza Engana"** e **Simulador de Empatia Digital** (todos em PT, EN e ES).
+* **QAlém Kids — Jogos Mobile & Web (`/[locale]/kids`):**
+  * 4 jogos pontuados (**Esmaga-Bug**, **Pista do Robô**, **Swipe do Escudo**, **Ajude a Vovó**), Web Audio API, Lupa-Bot, confetes, tela cheia, placar Top 10 local e modo 2 jogadores (todos em PT, EN e ES).
 
 ---
 
@@ -37,21 +36,38 @@
 
 | Rota / Arquivo | Responsabilidade |
 | :--- | :--- |
-| `/` (`src/app/page.tsx`) | Home com Hero, Modo Raio-X QA, 4 Pilares, destaque Kids e Edições em destaque |
-| `/edicoes` (`src/app/edicoes/page.tsx`) | Acervo com busca, filtro por pilar, checklists copiáveis em Markdown e links **Ler artigo** / **LinkedIn** |
-| `/edicoes/[slug]` (`src/app/edicoes/[slug]/page.tsx`) | Página completa de cada artigo (backup fiel) + download `.md` + CTA para comentar no LinkedIn |
-| `/labs` (`src/app/labs/page.tsx`) | Hub dos 3 laboratórios interativos de QA |
-| `/kids` (`src/app/kids/page.tsx`) | Arcade QAlém Kids com 4 jogos, modo 1P/2P, tela cheia, áudio e placar Top 10 |
-| `src/components/Navbar.tsx` | Navegação principal (ícone de casa no Início), Raio-X QA, Conforto e Tela cheia |
-| `src/lib/soundEngine.ts` | Sintetizador Web Audio API (músicas de domínio público + efeitos + vibração mobile) |
-| `src/data/editions.ts` | Catálogo das edições, pilares, URLs do LinkedIn e checklists |
-| `src/data/articleBackups.ts` | Consolidação do texto completo dos artigos |
+| `src/middleware.ts` | Roteamento limpo de idiomas (`/` → `/pt`, `/en/...`, `/es/...`) |
+| `src/i18n/config.ts` & `dictionaries.ts` | Configuração dos locales (`pt`, `en`, `es`), helpers de URL e dicionários de UI |
+| `src/app/[locale]/page.tsx` | Home com Hero, Novidades, 4 Pilares, Mapa de Leitores, Kids, Edições e Sobre |
+| `src/app/[locale]/edicoes/page.tsx` | Acervo com busca, filtro por pilar e checklists copiáveis em Markdown |
+| `src/app/[locale]/edicoes/[slug]/page.tsx` | Artigo completo em PT, EN ou ES + download `.md` + CTA LinkedIn |
+| `src/app/[locale]/labs/page.tsx` | Hub dos 3 laboratórios interativos de QA |
+| `src/app/[locale]/kids/page.tsx` | Arcade QAlém Kids com 4 jogos, modo 1P/2P, tela cheia, áudio e placar |
+| `src/app/[locale]/sobre/page.tsx` | Página Sobre Diogo Augusto localizada nos 3 idiomas |
+| `src/data/audience.ts` | Dados agregados de origem dos leitores (LinkedIn Analytics) |
+| `src/data/updates.ts` | Entradas da seção Novidades & Últimas Atualizações |
+| `src/data/editions.ts` & `editionsI18n.ts` | Catálogo das edições, pilares e traduções EN/ES |
+| `src/data/articleBackups*.ts` | Texto completo dos 11 artigos em PT, EN e ES |
 
 ---
 
-## 3. Comandos Úteis (Windows PowerShell)
+## 3. Como Atualizar os Novos Recursos
 
-> **Nota:** No Windows PowerShell, use `npm.cmd` e `npx.cmd` caso a política de execução bloqueie scripts `.ps1`.
+### Atualizar "De onde vêm os leitores" (LinkedIn Analytics)
+1. Abra `src/data/audience.ts`.
+2. Atualize `totalSubscribers`, `countriesCount`, `lastUpdated`, `countries`, `regions` e `roles` com os percentuais do painel **Analytics da Newsletter** no LinkedIn.
+
+### Adicionar uma Novidade / Atualização
+1. Abra `src/data/updates.ts`.
+2. Adicione um novo item no topo do array `SITE_UPDATES` com `date`, `category` (`"feature" | "edition" | "labs" | "kids"`), `title`, `description` (em `pt`, `en`, `es`) e `href` opcional.
+
+### Adicionar uma Nova Edição da Newsletter
+1. Adicione o objeto em `src/data/editions.ts` e as traduções de metadados em `src/data/editionsI18n.ts`.
+2. Adicione o texto completo em `src/data/articleBackupsBatch1.ts` (PT), `articleBackupsBatch1En.ts` (EN) e `articleBackupsBatch1Es.ts` (ES).
+
+---
+
+## 4. Comandos Úteis (Windows PowerShell)
 
 ```powershell
 # Rodar em desenvolvimento (http://localhost:3000)
@@ -60,26 +76,14 @@ npm.cmd run dev
 # Verificar tipos TypeScript
 npx.cmd tsc --noEmit
 
-# Gerar build de produção
+# Gerar build de produção (51 páginas estáticas)
 npm.cmd run build
-
-# Rodar build de produção localmente
-npm.cmd run start
 ```
 
 ---
 
-## 4. Como Adicionar uma Nova Edição da Newsletter
+## 5. Próximos Passos Sugeridos (Publicação & Evolução)
 
-1. Em `src/data/editions.ts`, adicione um novo objeto no início do array `EDITIONS` com `slug`, `title`, `date`, `readTime`, `pillar`, `linkedinUrl`, `quote`, `summary`, `playbook` e `references`.
-2. Em `src/data/articleBackupsBatch1.ts` (ou novo arquivo importado em `articleBackups.ts`), adicione a chave `[slug]` com o texto completo em Markdown.
-3. O Next.js gera automaticamente a rota `/edicoes/[slug]` e inclui a edição na busca e nos filtros.
-
----
-
-## 5. Próximos Passos Sugeridos (Fase 3 / Publicação)
-
-1. **Publicação gratuita na Vercel:** conectar o repositório Git (GitHub) à Vercel — deploy automático a cada push, HTTPS nativo e suporte completo ao PWA no celular.
-2. **Ícones PWA & Open Graph:** adicionar ícones PNG (`192x192` e `512x512`) no `manifest.webmanifest` e imagens OG dinâmicas (`@vercel/og`) para previews ricos ao compartilhar artigos no LinkedIn.
-3. **Qualidade Contínua (Dogfooding):** adicionar suíte automatizada de **Playwright + `@axe-core/playwright`** para validar acessibilidade WCAG e fluxos críticos no CI.
-4. **Ranking Online (Opcional):** conectar um banco leve (ex.: Supabase ou Vercel KV) se quiser placar online compartilhável entre alunos/turmas no QAlém Kids.
+1. **Commit & Push + Deploy na Vercel:** subir as alterações no GitHub (`DiogoAugustoQA/qalem-do-codigo`) e conectar o repositório na Vercel (deploy automático + HTTPS + PWA).
+2. **Qualidade Contínua (Dogfooding):** adicionar suíte automatizada de **Playwright + `@axe-core/playwright`** para validar acessibilidade WCAG e fluxos críticos nos 3 idiomas.
+3. **Ranking Online (Opcional):** conectar Supabase ou Upstash Redis para placar online no QAlém Kids.

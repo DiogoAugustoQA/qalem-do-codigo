@@ -10,66 +10,88 @@ import {
   Award,
   Sparkles,
 } from "lucide-react";
-import { ABOUT } from "@/data/about";
-import { EDITIONS, NEWSLETTER_URL, PILLARS } from "@/data/editions";
+import { EDITIONS, NEWSLETTER_URL } from "@/data/editions";
+import { getPillars } from "@/data/editionsI18n";
+import { getAbout } from "@/data/aboutI18n";
+import { DEFAULT_LOCALE, Locale, isLocale, localePath } from "@/i18n/config";
+import { getDict } from "@/i18n/dictionaries";
 
-export const metadata: Metadata = {
-  title: "Sobre Diogo Augusto | QAlém do Código",
-  description: `${ABOUT.name} — ${ABOUT.headline}. Conheça a trajetória profissional, formação e a proposta do QAlém do Código.`,
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: rawLocale } = await params;
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+  const dict = getDict(locale);
+  return {
+    title: dict.meta.aboutTitle,
+    description: dict.meta.aboutDescription,
+  };
+}
 
-export default function SobrePage() {
-  const profileHref = ABOUT.profileUrl || NEWSLETTER_URL;
+export default async function SobrePage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: rawLocale } = await params;
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+  const dict = getDict(locale);
+  const t = dict.about;
+  const about = getAbout(locale);
+  const pillars = getPillars(locale);
+  const profileHref = about.profileUrl || NEWSLETTER_URL;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-12">
-      {/* Cabeçalho / Identidade */}
+      {/* Header / Identity */}
       <header className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
         <div
           aria-hidden="true"
           className="h-24 w-24 shrink-0 rounded-3xl flex items-center justify-center text-3xl font-extrabold"
           style={{ backgroundColor: "var(--accent-emerald)", color: "#042016" }}
         >
-          {ABOUT.initials}
+          {about.initials}
         </div>
         <div className="space-y-2">
           <p className="text-xs font-mono font-bold uppercase" style={{ color: "var(--accent-emerald)" }}>
-            Sobre o autor
+            {t.eyebrow}
           </p>
-          <h1 className="text-3xl sm:text-4xl font-extrabold">{ABOUT.name}</h1>
+          <h1 className="text-3xl sm:text-4xl font-extrabold">{about.name}</h1>
           <p className="text-base font-semibold" style={{ color: "var(--text-secondary)" }}>
-            {ABOUT.headline}
+            {about.headline}
           </p>
           <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm" style={{ color: "var(--text-muted)" }}>
-            {ABOUT.role && (
+            {about.role && (
               <li className="inline-flex items-center gap-1.5">
                 <Briefcase className="h-4 w-4" aria-hidden="true" />
-                {ABOUT.role}
-                {ABOUT.company ? ` · ${ABOUT.company}` : ""}
+                {about.role}
+                {about.company ? ` · ${about.company}` : ""}
               </li>
             )}
-            {ABOUT.location && (
+            {about.location && (
               <li className="inline-flex items-center gap-1.5">
                 <MapPin className="h-4 w-4" aria-hidden="true" />
-                {ABOUT.location}
+                {about.location}
               </li>
             )}
-            {ABOUT.experience && (
+            {about.experience && (
               <li className="inline-flex items-center gap-1.5">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
-                {ABOUT.experience}
+                {about.experience}
               </li>
             )}
           </ul>
         </div>
       </header>
 
-      {/* Bio / História */}
+      {/* Bio / Story */}
       <section className="space-y-4 max-w-3xl" aria-labelledby="historia">
         <h2 id="historia" className="text-xl font-extrabold">
-          Quem sou e por que o QAlém do Código existe
+          {t.storyTitle}
         </h2>
-        {ABOUT.bio.map((p) => (
+        {about.bio.map((p) => (
           <p key={p} className="leading-relaxed" style={{ color: "var(--text-secondary)" }}>
             {p}
           </p>
@@ -82,7 +104,7 @@ export default function SobrePage() {
             className="min-h-[44px] inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-extrabold"
             style={{ backgroundColor: "var(--accent-emerald)", color: "#042016" }}
           >
-            Conectar no LinkedIn
+            {t.connectLinkedIn}
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
           </a>
           <a
@@ -92,28 +114,28 @@ export default function SobrePage() {
             className="min-h-[44px] inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold"
             style={{ border: "1px solid var(--border-subtle)", backgroundColor: "var(--bg-surface)" }}
           >
-            Assinar a newsletter
+            {t.subscribeNewsletter}
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
           </a>
           <Link
-            href="/edicoes"
+            href={localePath(locale, "/edicoes")}
             className="min-h-[44px] inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold"
             style={{ border: "1px solid var(--border-subtle)", backgroundColor: "var(--bg-surface)" }}
           >
-            Ler as {EDITIONS.length} edições
+            {t.readEditions(EDITIONS.length)}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </section>
 
-      {/* Trajetória Profissional */}
+      {/* Professional Journey */}
       <section className="space-y-4" aria-labelledby="trajetoria">
         <h2 id="trajetoria" className="text-xl font-extrabold flex items-center gap-2">
           <Briefcase className="h-5 w-5" style={{ color: "var(--accent-emerald)" }} aria-hidden="true" />
-          Trajetória profissional
+          {t.careerTitle}
         </h2>
         <ol className="grid gap-4 sm:grid-cols-2">
-          {ABOUT.career.map((item) => (
+          {about.career.map((item) => (
             <li
               key={`${item.period}-${item.role}`}
               className="rounded-2xl p-5 space-y-1.5"
@@ -131,7 +153,7 @@ export default function SobrePage() {
         </ol>
       </section>
 
-      {/* Formação e Certificações */}
+      {/* Education & Certifications */}
       <section className="grid gap-6 md:grid-cols-2" aria-labelledby="formacao">
         <div
           className="rounded-2xl p-6 space-y-4"
@@ -139,10 +161,10 @@ export default function SobrePage() {
         >
           <h2 id="formacao" className="text-lg font-extrabold flex items-center gap-2">
             <GraduationCap className="h-5 w-5" style={{ color: "var(--accent-cyan)" }} aria-hidden="true" />
-            Formação acadêmica
+            {t.educationTitle}
           </h2>
           <ul className="space-y-3.5">
-            {ABOUT.education.map((ed) => (
+            {about.education.map((ed) => (
               <li key={ed.degree} className="space-y-0.5">
                 <p className="text-xs font-mono font-bold" style={{ color: "var(--accent-cyan)" }}>
                   {ed.period} · {ed.institution}
@@ -164,10 +186,10 @@ export default function SobrePage() {
         >
           <h2 className="text-lg font-extrabold flex items-center gap-2">
             <Award className="h-5 w-5" style={{ color: "var(--accent-amber)" }} aria-hidden="true" />
-            Certificações e formação complementar
+            {t.certificationsTitle}
           </h2>
           <ul className="space-y-2.5 text-sm" style={{ color: "var(--text-secondary)" }}>
-            {ABOUT.certifications.map((cert) => (
+            {about.certifications.map((cert) => (
               <li key={cert} className="flex items-start gap-2">
                 <span style={{ color: "var(--accent-amber)" }} aria-hidden="true">
                   •
@@ -179,13 +201,13 @@ export default function SobrePage() {
         </div>
       </section>
 
-      {/* Crenças */}
+      {/* Beliefs */}
       <section className="space-y-4" aria-labelledby="crencas">
         <h2 id="crencas" className="text-xl font-extrabold">
-          No que eu acredito
+          {t.beliefsTitle}
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          {ABOUT.beliefs.map((b) => (
+          {about.beliefs.map((b) => (
             <div
               key={b.title}
               className="rounded-2xl p-5 space-y-1.5"
@@ -203,24 +225,24 @@ export default function SobrePage() {
         </div>
       </section>
 
-      {/* Temas */}
+      {/* Topics */}
       <section className="space-y-4" aria-labelledby="temas">
         <h2 id="temas" className="text-xl font-extrabold">
-          Sobre o que eu escrevo
+          {t.topicsTitle}
         </h2>
         <ul className="flex flex-wrap gap-2">
-          {ABOUT.topics.map((t) => (
+          {about.topics.map((topic) => (
             <li
-              key={t}
+              key={topic}
               className="rounded-full px-3.5 py-1.5 text-xs font-mono font-bold"
               style={{ backgroundColor: "var(--bg-elevated)", color: "var(--accent-cyan)" }}
             >
-              {t}
+              {topic}
             </li>
           ))}
         </ul>
         <ul className="grid gap-2 sm:grid-cols-2 text-sm" style={{ color: "var(--text-secondary)" }}>
-          {PILLARS.map((p) => (
+          {pillars.map((p) => (
             <li key={p.id}>
               <strong style={{ color: "var(--text-primary)" }}>{p.label}:</strong> {p.description}
             </li>

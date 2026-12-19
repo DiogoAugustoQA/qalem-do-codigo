@@ -19,21 +19,26 @@ import {
   Maximize2,
   Minimize2,
   UserRound,
+  Globe,
 } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { useCognitive, FontScale, ThemeMode } from "@/context/CognitiveContext";
+import { useLocale } from "@/context/LocaleContext";
 import { NEWSLETTER_URL } from "@/data/editions";
-
-const NAV_ITEMS = [
-  { href: "/", label: "Início", icon: Home },
-  { href: "/edicoes", label: "Edições", icon: BookOpen },
-  { href: "/labs", label: "Labs QA", icon: FlaskConical },
-  { href: "/kids", label: "QAlém Kids", icon: Gamepad2, highlight: true },
-  { href: "/sobre", label: "Sobre", icon: UserRound },
-];
+import {
+  LOCALES,
+  LOCALE_META,
+  localePath,
+  stripLocaleFromPathname,
+} from "@/i18n/config";
+import { getDict } from "@/i18n/dictionaries";
 
 export function Navbar() {
   const pathname = usePathname();
+  const locale = useLocale();
+  const dict = getDict(locale);
+  const t = dict.nav;
+
   const {
     theme,
     fontScale,
@@ -44,9 +49,24 @@ export function Navbar() {
     toggleFocusMode,
     toggleXrayMode,
   } = useCognitive();
+
   const [panelOpen, setPanelOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const basePath = stripLocaleFromPathname(pathname);
+
+  if (basePath.startsWith("/news")) {
+    return null;
+  }
+
+  const navItems = [
+    { href: "/", label: t.home, icon: Home },
+    { href: "/edicoes", label: t.editions, icon: BookOpen },
+    { href: "/labs", label: t.labs, icon: FlaskConical },
+    { href: "/kids", label: t.kids, icon: Gamepad2, highlight: true },
+    { href: "/sobre", label: t.about, icon: UserRound },
+  ];
 
   const togglePageFullscreen = async () => {
     try {
@@ -69,7 +89,7 @@ export function Navbar() {
         backgroundColor: "color-mix(in oklch, var(--bg-primary) 88%, transparent)",
         borderColor: "var(--border-subtle)",
       }}
-      data-qa-note="Skip-link + Landmark nav + Contraste >= 7:1"
+      data-qa-note={t.qaNote}
     >
       <a
         href="#conteudo-principal"
@@ -79,27 +99,27 @@ export function Navbar() {
           color: "#062016",
         }}
       >
-        Pular para o conteúdo principal
+        {t.skipToContent}
       </a>
 
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-        <Link href="/" aria-label="QAlém do código — Página inicial">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+        <Link href={localePath(locale, "/")} aria-label={t.brandHomeAria}>
           <BrandLogo />
         </Link>
 
         {/* Desktop Nav */}
-        <nav aria-label="Navegação principal" className="hidden md:flex items-center gap-1.5">
-          {NAV_ITEMS.map((item) => {
+        <nav aria-label={t.mainNavAria} className="hidden lg:flex items-center gap-1">
+          {navItems.map((item) => {
             const active =
               item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href);
+                ? basePath === "/"
+                : basePath.startsWith(item.href);
             const Icon = item.icon;
             return (
               <Link
                 key={item.href}
-                href={item.href}
-                className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all"
+                href={localePath(locale, item.href)}
+                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-all whitespace-nowrap"
                 style={{
                   backgroundColor: active
                     ? "color-mix(in oklch, var(--accent-emerald) 16%, transparent)"
@@ -125,14 +145,47 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right Controls: X-Ray + Cognitive Comfort + LinkedIn */}
-        <div className="flex items-center gap-2">
+        {/* Right Controls: Language + X-Ray + Comfort + Fullscreen */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Language Switcher (Desktop) */}
+          <div
+            className="hidden sm:inline-flex items-center rounded-xl p-0.5"
+            style={{
+              backgroundColor: "var(--bg-surface)",
+              border: "1px solid var(--border-subtle)",
+            }}
+            role="group"
+            aria-label={t.languageLabel}
+          >
+            {LOCALES.map((loc) => {
+              const active = loc === locale;
+              return (
+                <Link
+                  key={loc}
+                  href={localePath(loc, basePath)}
+                  hrefLang={LOCALE_META[loc].htmlLang}
+                  aria-current={active ? "page" : undefined}
+                  title={LOCALE_META[loc].nativeLabel}
+                  className="rounded-lg px-2 py-1 text-[11px] font-mono font-bold transition-colors"
+                  style={{
+                    backgroundColor: active
+                      ? "var(--accent-emerald)"
+                      : "transparent",
+                    color: active ? "#042016" : "var(--text-secondary)",
+                  }}
+                >
+                  {LOCALE_META[loc].code}
+                </Link>
+              );
+            })}
+          </div>
+
           <button
             type="button"
             onClick={toggleXrayMode}
             aria-pressed={xrayMode}
-            title="Ativar Modo Raio-X QA: revela anotações de acessibilidade e heurísticas"
-            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-mono font-bold transition-all cursor-pointer"
+            title={t.xrayTitle}
+            className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-mono font-bold transition-all cursor-pointer"
             style={{
               backgroundColor: xrayMode
                 ? "var(--accent-amber)"
@@ -144,15 +197,16 @@ export function Navbar() {
             }}
           >
             <ScanEye className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Raio-X QA</span>
+            <span className="hidden xl:inline">{t.xrayLabel}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setPanelOpen((v) => !v)}
             aria-expanded={panelOpen}
-            aria-label="Abrir Painel de Conforto Cognitivo e Acessibilidade"
-            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all cursor-pointer"
+            aria-label={t.comfortTitle}
+            title={t.comfortTitle}
+            className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all cursor-pointer"
             style={{
               backgroundColor: panelOpen
                 ? "color-mix(in oklch, var(--accent-emerald) 18%, transparent)"
@@ -164,15 +218,15 @@ export function Navbar() {
             }}
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden lg:inline">Conforto</span>
+            <span className="hidden xl:inline">{t.comfortLabel}</span>
           </button>
 
           <button
             type="button"
             onClick={togglePageFullscreen}
             aria-pressed={isFullscreen}
-            title={isFullscreen ? "Sair da tela cheia" : "Tela cheia"}
-            aria-label={isFullscreen ? "Sair da tela cheia" : "Abrir em tela cheia"}
+            title={isFullscreen ? t.fullscreenExit : t.fullscreenEnter}
+            aria-label={isFullscreen ? t.fullscreenExit : t.fullscreenEnter}
             className="hidden sm:inline-flex items-center justify-center rounded-xl p-2 text-xs font-semibold transition-all cursor-pointer"
             style={{
               backgroundColor: "var(--bg-surface)",
@@ -187,26 +241,12 @@ export function Navbar() {
             )}
           </button>
 
-          <a
-            href={NEWSLETTER_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-transform hover:scale-[1.02]"
-            style={{
-              backgroundColor: "var(--accent-emerald)",
-              color: "#042016",
-            }}
-          >
-            Assinar no LinkedIn
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-expanded={mobileOpen}
-            aria-label="Abrir menu"
-            className="md:hidden inline-flex items-center justify-center rounded-xl p-2 cursor-pointer"
+            aria-label={t.openMenu}
+            className="lg:hidden inline-flex items-center justify-center rounded-xl p-2 cursor-pointer"
             style={{
               backgroundColor: "var(--bg-surface)",
               border: "1px solid var(--border-subtle)",
@@ -227,15 +267,15 @@ export function Navbar() {
             borderColor: "var(--border-subtle)",
           }}
           role="region"
-          aria-label="Painel de Conforto Cognitivo e Acessibilidade"
+          aria-label={t.comfortPanelTitle}
         >
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-xs font-mono uppercase tracking-wider font-bold" style={{ color: "var(--accent-emerald)" }}>
-                Conforto de Leitura
+                {t.comfortPanelTitle}
               </p>
               <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
-                Escolha o tema e o tamanho da letra.
+                {t.themeLabel} · {t.fontSizeLabel}
               </p>
             </div>
 
@@ -244,18 +284,18 @@ export function Navbar() {
               <div className="inline-flex rounded-xl p-1" style={{ backgroundColor: "var(--bg-primary)", border: "1px solid var(--border-subtle)" }}>
                 {(
                   [
-                    { id: "dark", label: "Escuro", icon: Moon },
-                    { id: "light", label: "Claro", icon: Sun },
-                    { id: "high-contrast", label: "Alto Contraste", icon: Contrast },
+                    { id: "dark", label: t.themeDark, icon: Moon },
+                    { id: "light", label: t.themeLight, icon: Sun },
+                    { id: "high-contrast", label: t.themeContrast, icon: Contrast },
                   ] as { id: ThemeMode; label: string; icon: React.ElementType }[]
-                ).map((t) => {
-                  const Icon = t.icon;
-                  const active = theme === t.id;
+                ).map((item) => {
+                  const Icon = item.icon;
+                  const active = theme === item.id;
                   return (
                     <button
-                      key={t.id}
+                      key={item.id}
                       type="button"
-                      onClick={() => setTheme(t.id)}
+                      onClick={() => setTheme(item.id)}
                       className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer transition-colors"
                       style={{
                         backgroundColor: active ? "var(--accent-emerald)" : "transparent",
@@ -263,7 +303,7 @@ export function Navbar() {
                       }}
                     >
                       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                      {t.label}
+                      {item.label}
                     </button>
                   );
                 })}
@@ -279,7 +319,7 @@ export function Navbar() {
                       key={s}
                       type="button"
                       onClick={() => setFontScale(s)}
-                      aria-label={`Tamanho de fonte ${labels[idx]}`}
+                      aria-label={`${t.fontSizeLabel} ${labels[idx]}`}
                       className="rounded-lg px-2.5 py-1.5 text-xs font-bold cursor-pointer"
                       style={{
                         backgroundColor: active ? "var(--accent-cyan)" : "transparent",
@@ -306,7 +346,7 @@ export function Navbar() {
                   border: "1px solid var(--border-subtle)",
                 }}
               >
-                {focusMode ? "Modo Foco: ATIVO" : "Modo Foco (Baixa Carga)"}
+                {t.focusModeTitle}: {focusMode ? t.focusOn : t.focusOff}
               </button>
             </div>
           </div>
@@ -316,23 +356,53 @@ export function Navbar() {
       {/* Mobile Nav */}
       {mobileOpen && (
         <nav
-          aria-label="Navegação mobile"
-          className="md:hidden border-t px-4 py-3 space-y-1.5"
+          aria-label={t.mainNavAria}
+          className="lg:hidden border-t px-4 py-3 space-y-2"
           style={{
             backgroundColor: "var(--bg-surface)",
             borderColor: "var(--border-subtle)",
           }}
         >
-          {NAV_ITEMS.map((item) => {
+          {/* Language switcher on mobile */}
+          <div className="flex items-center justify-between gap-2 pb-2 border-b" style={{ borderColor: "var(--border-subtle)" }}>
+            <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold" style={{ color: "var(--text-muted)" }}>
+              <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+              {t.languageLabel}
+            </span>
+            <div className="inline-flex items-center gap-1">
+              {LOCALES.map((loc) => {
+                const active = loc === locale;
+                return (
+                  <Link
+                    key={loc}
+                    href={localePath(loc, basePath)}
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-lg px-2.5 py-1 text-xs font-mono font-bold"
+                    style={{
+                      backgroundColor: active
+                        ? "var(--accent-emerald)"
+                        : "var(--bg-primary)",
+                      color: active ? "#042016" : "var(--text-secondary)",
+                      border: "1px solid var(--border-subtle)",
+                    }}
+                  >
+                    {LOCALE_META[loc].code}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          {navItems.map((item) => {
             const Icon = item.icon;
             const active =
               item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href);
+                ? basePath === "/"
+                : basePath.startsWith(item.href);
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={localePath(locale, item.href)}
                 onClick={() => setMobileOpen(false)}
                 className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold"
                 style={{
@@ -347,6 +417,7 @@ export function Navbar() {
               </Link>
             );
           })}
+
           <button
             type="button"
             onClick={() => {
@@ -365,7 +436,7 @@ export function Navbar() {
             ) : (
               <Maximize2 className="h-4 w-4" aria-hidden="true" />
             )}
-            {isFullscreen ? "Sair da tela cheia" : "Abrir em tela cheia"}
+            {isFullscreen ? t.fullscreenExit : t.fullscreenEnter}
           </button>
 
           <a
@@ -378,7 +449,7 @@ export function Navbar() {
               color: "#042016",
             }}
           >
-            Assinar no LinkedIn
+            {t.subscribeLinkedIn}
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
           </a>
         </nav>

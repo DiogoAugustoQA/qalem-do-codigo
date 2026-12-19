@@ -14,21 +14,36 @@ import {
   Quote,
   BookOpen,
 } from "lucide-react";
-import { EDITIONS, PILLARS, PillarId, getPillarInfo } from "@/data/editions";
+import { PillarId } from "@/data/editions";
+import {
+  getEditions,
+  getPillarInfoForLocale,
+  getPillars,
+} from "@/data/editionsI18n";
+import { useLocale } from "@/context/LocaleContext";
+import { localePath } from "@/i18n/config";
+import { getDict } from "@/i18n/dictionaries";
 
 function EdicoesContent() {
+  const locale = useLocale();
+  const dict = getDict(locale);
+  const t = dict.editions;
+
+  const editions = getEditions(locale);
+  const pillars = getPillars(locale);
+
   const searchParams = useSearchParams();
   const initialPillar = (searchParams.get("pilar") as PillarId | null) ?? "all";
 
   const [selectedPillar, setSelectedPillar] = useState<PillarId | "all">(
-    PILLARS.some((p) => p.id === initialPillar) ? initialPillar : "all"
+    pillars.some((p) => p.id === initialPillar) ? initialPillar : "all"
   );
   const [query, setQuery] = useState("");
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
-    return EDITIONS.filter((ed) => {
+    return editions.filter((ed) => {
       const matchesPillar =
         selectedPillar === "all" || ed.pillar === selectedPillar;
       const q = query.trim().toLowerCase();
@@ -39,7 +54,7 @@ function EdicoesContent() {
         ed.quote.toLowerCase().includes(q);
       return matchesPillar && matchesQuery;
     });
-  }, [selectedPillar, query]);
+  }, [editions, selectedPillar, query]);
 
   const toggleCheck = (key: string) => {
     setCheckedItems((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -48,7 +63,7 @@ function EdicoesContent() {
   const copyPlaybook = async (slug: string, title: string, items: string[]) => {
     const md = `## Playbook QA — ${title}\n\n${items
       .map((item, idx) => `- [${checkedItems[`${slug}-${idx}`] ? "x" : " "}] ${item}`)
-      .join("\n")}\n\n_Fonte: Newsletter QAlém do Código (Diogo Augusto)_`;
+      .join("\n")}\n\n_${t.playbookSource}_`;
     try {
       await navigator.clipboard.writeText(md);
       setCopiedSlug(slug);
@@ -62,13 +77,13 @@ function EdicoesContent() {
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-10">
       <div className="space-y-3" data-qa-note="Busca instantanea + Filtros por pilar">
         <p className="text-xs font-mono uppercase tracking-wider font-bold" style={{ color: "var(--accent-emerald)" }}>
-          Acervo Editorial • 2026
+          {t.eyebrow}
         </p>
         <h1 className="text-3xl sm:text-4xl font-extrabold">
-          Edições &amp; Checklists de QA
+          {t.title}
         </h1>
         <p className="text-base max-w-xl" style={{ color: "var(--text-secondary)" }}>
-          Leia os {EDITIONS.length} artigos completos aqui no site ou no LinkedIn e copie os checklists para o seu time.
+          {t.subtitle(editions.length)}
         </p>
       </div>
 
@@ -84,8 +99,8 @@ function EdicoesContent() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar por tema, viés, NASA-TLX, IA..."
-            aria-label="Buscar edições da newsletter"
+            placeholder={t.searchPlaceholder}
+            aria-label={t.searchAria}
             className="w-full rounded-xl pl-10 pr-4 py-2.5 text-sm"
             style={{
               backgroundColor: "var(--bg-surface)",
@@ -95,7 +110,7 @@ function EdicoesContent() {
           />
         </div>
 
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por pilar">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t.filterAria}>
           <button
             type="button"
             onClick={() => setSelectedPillar("all")}
@@ -110,9 +125,9 @@ function EdicoesContent() {
               border: "1px solid var(--border-subtle)",
             }}
           >
-            Todas ({EDITIONS.length})
+            {t.filterAll(editions.length)}
           </button>
-          {PILLARS.map((p) => {
+          {pillars.map((p) => {
             const active = selectedPillar === p.id;
             return (
               <button
@@ -144,7 +159,7 @@ function EdicoesContent() {
             }}
           >
             <BookOpen className="h-8 w-8 mx-auto" style={{ color: "var(--text-muted)" }} />
-            <p className="font-bold">Nenhuma edição encontrada com esse filtro.</p>
+            <p className="font-bold">{t.emptyTitle}</p>
             <button
               type="button"
               onClick={() => {
@@ -154,12 +169,12 @@ function EdicoesContent() {
               className="text-xs font-bold underline cursor-pointer"
               style={{ color: "var(--accent-emerald)" }}
             >
-              Limpar filtros
+              {t.clearFilters}
             </button>
           </div>
         ) : (
           filtered.map((ed) => {
-            const pillar = getPillarInfo(ed.pillar);
+            const pillar = getPillarInfoForLocale(ed.pillar, locale);
             return (
               <article
                 key={ed.slug}
@@ -181,13 +196,16 @@ function EdicoesContent() {
                     {pillar.label}
                   </span>
                   <span style={{ color: "var(--text-muted)" }}>
-                    {ed.date} • {ed.readTime} • {ed.reactions} reações no LinkedIn
+                    {ed.date} • {ed.readTime} • {ed.reactions} {t.reactionsSuffix}
                   </span>
                 </div>
 
                 <div className="space-y-2">
                   <h2 className="text-xl sm:text-2xl font-extrabold leading-snug">
-                    <Link href={`/edicoes/${ed.slug}`} className="hover:underline">
+                    <Link
+                      href={localePath(locale, `/edicoes/${ed.slug}`)}
+                      className="hover:underline"
+                    >
                       {ed.title}
                     </Link>
                   </h2>
@@ -218,7 +236,7 @@ function EdicoesContent() {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-xs font-mono uppercase tracking-wider font-bold" style={{ color: "var(--accent-emerald)" }}>
-                      Checklist Prático de QA
+                      {t.checklistTitle}
                     </h3>
                     <button
                       type="button"
@@ -233,12 +251,12 @@ function EdicoesContent() {
                       {copiedSlug === ed.slug ? (
                         <>
                           <Check className="h-3.5 w-3.5" style={{ color: "var(--accent-emerald)" }} />
-                          Copiado em Markdown!
+                          {t.copiedMd}
                         </>
                       ) : (
                         <>
                           <Copy className="h-3.5 w-3.5" />
-                          Copiar Markdown
+                          {t.copyMd}
                         </>
                       )}
                     </button>
@@ -283,7 +301,7 @@ function EdicoesContent() {
                 {/* Footer links */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                   <div className="flex flex-wrap gap-2 text-[11px] font-mono" style={{ color: "var(--text-muted)" }}>
-                    <span>Referências:</span>
+                    <span>{t.referencesLabel}</span>
                     {ed.references.map((ref) => (
                       <span
                         key={ref}
@@ -298,7 +316,7 @@ function EdicoesContent() {
                   <div className="flex flex-wrap items-center gap-2.5">
                     {ed.relatedLab && (
                       <Link
-                        href={ed.relatedLab.href}
+                        href={localePath(locale, ed.relatedLab.href)}
                         className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold"
                         style={{
                           backgroundColor: "color-mix(in oklch, var(--accent-cyan) 16%, transparent)",
@@ -310,7 +328,7 @@ function EdicoesContent() {
                       </Link>
                     )}
                     <Link
-                      href={`/edicoes/${ed.slug}`}
+                      href={localePath(locale, `/edicoes/${ed.slug}`)}
                       className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold"
                       style={{
                         backgroundColor: "var(--accent-emerald)",
@@ -318,7 +336,7 @@ function EdicoesContent() {
                       }}
                     >
                       <BookOpen className="h-3.5 w-3.5" />
-                      Ler artigo
+                      {t.readFull}
                     </Link>
                     <a
                       href={ed.linkedinUrl}
@@ -331,7 +349,7 @@ function EdicoesContent() {
                         border: "1px solid var(--border-subtle)",
                       }}
                     >
-                      Ler no LinkedIn
+                      {t.readLinkedIn}
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   </div>
@@ -347,7 +365,7 @@ function EdicoesContent() {
 
 export default function EdicoesPage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-12 text-sm">Carregando edições...</div>}>
+    <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-12 text-sm">Loading...</div>}>
       <EdicoesContent />
     </Suspense>
   );

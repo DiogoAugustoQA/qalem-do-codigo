@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { Download, Check } from "lucide-react";
+import { useLocale } from "@/context/LocaleContext";
+import { getDict } from "@/i18n/dictionaries";
 
 export function ReadingProgressBar() {
   const [progress, setProgress] = useState(0);
@@ -51,15 +53,26 @@ export function DownloadBackupButton({
   linkedinUrl: string;
   content: string;
 }) {
+  const locale = useLocale();
+  const dict = getDict(locale);
   const [downloaded, setDownloaded] = useState(false);
 
   const handleDownload = () => {
-    const fullMd = `# ${title}\n\n**Autor:** Diogo Augusto  \n**Data:** ${date}  \n**Original no LinkedIn:** ${linkedinUrl}\n\n---\n\n${content}\n`;
+    const authorLabel = locale === "en" ? "Author" : "Autor";
+    const dateLabel = locale === "en" ? "Date" : locale === "es" ? "Fecha" : "Data";
+    const origLabel =
+      locale === "en"
+        ? "Original on LinkedIn"
+        : locale === "es"
+        ? "Original en LinkedIn"
+        : "Original no LinkedIn";
+
+    const fullMd = `# ${title}\n\n**${authorLabel}:** Diogo Augusto  \n**${dateLabel}:** ${date}  \n**${origLabel}:** ${linkedinUrl}\n\n---\n\n${content}\n`;
     const blob = new Blob([fullMd], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `qalem-do-codigo-${slug}.md`;
+    a.download = `qalem-do-codigo-${slug}-${locale}.md`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -82,12 +95,12 @@ export function DownloadBackupButton({
       {downloaded ? (
         <>
           <Check className="h-3.5 w-3.5" style={{ color: "var(--accent-emerald)" }} />
-          Backup .md baixado!
+          {dict.editions.downloadedMd}
         </>
       ) : (
         <>
           <Download className="h-3.5 w-3.5" />
-          Baixar Backup (.md)
+          {dict.editions.downloadMd}
         </>
       )}
     </button>

@@ -15,8 +15,18 @@ import {
   Trophy,
   Quote,
 } from "lucide-react";
-import { EDITIONS, NEWSLETTER_URL, PILLARS, getPillarInfo } from "@/data/editions";
+import { NEWSLETTER_URL } from "@/data/editions";
+import {
+  getEditions,
+  getPillarInfoForLocale,
+  getPillars,
+} from "@/data/editionsI18n";
 import { useCognitive } from "@/context/CognitiveContext";
+import { useLocale } from "@/context/LocaleContext";
+import { localePath } from "@/i18n/config";
+import { getDict } from "@/i18n/dictionaries";
+import { AudienceMap } from "@/components/AudienceMap";
+import { LatestUpdates } from "@/components/LatestUpdates";
 
 const PILLAR_ICONS = {
   cognitiva: Brain,
@@ -25,9 +35,21 @@ const PILLAR_ICONS = {
   ia: Sparkles,
 };
 
+const TELEMETRY_COLORS = [
+  "var(--accent-emerald)",
+  "var(--accent-cyan)",
+  "var(--accent-amber)",
+];
+
 export default function HomePage() {
+  const locale = useLocale();
+  const dict = getDict(locale);
+  const t = dict.home;
+
   const { xrayMode, toggleXrayMode } = useCognitive();
-  const featuredEditions = EDITIONS.filter((e) => e.featured);
+  const editions = getEditions(locale);
+  const pillars = getPillars(locale);
+  const featuredEditions = editions.filter((e) => e.featured);
 
   return (
     <div className="relative">
@@ -51,21 +73,24 @@ export default function HomePage() {
                 }}
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Newsletter + Laboratório Vivo • 680+ leitores no LinkedIn
+                {t.badge}
               </div>
 
               <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl leading-[1.1]">
-                Qualidade de software{" "}
-                <span style={{ color: "var(--accent-emerald)" }}>além do código</span>.
+                {t.heroTitlePrefix}
+                <span style={{ color: "var(--accent-emerald)" }}>
+                  {t.heroTitleAccent}
+                </span>
+                .
               </h1>
 
               <p className="text-lg max-w-xl leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                O código passa nos testes — mas funciona para pessoas reais? Explore artigos, laboratórios de QA e jogos educativos para crianças.
+                {t.heroSubtitle}
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
-                  href="/labs"
+                  href={localePath(locale, "/labs")}
                   className="inline-flex items-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold transition-transform hover:scale-[1.02]"
                   style={{
                     backgroundColor: "var(--accent-emerald)",
@@ -73,12 +98,12 @@ export default function HomePage() {
                   }}
                 >
                   <FlaskConical className="h-4 w-4" aria-hidden="true" />
-                  Explorar Labs de QA
+                  {t.ctaLabs}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
 
                 <Link
-                  href="/kids"
+                  href={localePath(locale, "/kids")}
                   className="inline-flex items-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold transition-transform hover:scale-[1.02]"
                   style={{
                     backgroundColor: "color-mix(in oklch, var(--accent-amber) 18%, transparent)",
@@ -87,7 +112,7 @@ export default function HomePage() {
                   }}
                 >
                   <Gamepad2 className="h-4 w-4" aria-hidden="true" />
-                  Jogar QAlém Kids
+                  {t.ctaKids}
                 </Link>
 
                 <button
@@ -102,7 +127,7 @@ export default function HomePage() {
                   }}
                 >
                   <ScanEye className="h-4 w-4" aria-hidden="true" />
-                  {xrayMode ? "Desligar Raio-X QA" : "Ligar Raio-X QA"}
+                  {xrayMode ? t.xrayOn : t.xrayOff}
                 </button>
               </div>
             </div>
@@ -119,7 +144,7 @@ export default function HomePage() {
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-mono uppercase tracking-wider font-bold" style={{ color: "var(--accent-emerald)" }}>
-                    Lupa Q&lt;/&gt; • Diagnóstico Humano
+                    {t.telemetryTitle}
                   </span>
                   <span
                     className="rounded-full px-2.5 py-0.5 text-[11px] font-mono font-bold"
@@ -128,31 +153,12 @@ export default function HomePage() {
                       color: "var(--accent-emerald)",
                     }}
                   >
-                    WCAG 2.2 Ready
+                    {t.telemetryBadge}
                   </span>
                 </div>
 
                 <div className="space-y-3">
-                  {[
-                    {
-                      label: "Automação de Testes",
-                      status: "100% PASS",
-                      note: "Verifica se o botão existe",
-                      color: "var(--accent-emerald)",
-                    },
-                    {
-                      label: "Carga Cognitiva (NASA-TLX)",
-                      status: "Medir no Lab",
-                      note: "Verifica se o humano não desistiu",
-                      color: "var(--accent-cyan)",
-                    },
-                    {
-                      label: "Empatia & Inclusão",
-                      status: "Sem Timeout Cruel",
-                      note: "Autonomia para todas as idades",
-                      color: "var(--accent-amber)",
-                    },
-                  ].map((row) => (
+                  {t.telemetryRows.map((row, idx) => (
                     <div
                       key={row.label}
                       className="rounded-xl p-3.5 flex items-center justify-between gap-3"
@@ -170,7 +176,7 @@ export default function HomePage() {
                       <span
                         className="shrink-0 rounded-lg px-2.5 py-1 text-xs font-mono font-bold"
                         style={{
-                          color: row.color,
+                          color: TELEMETRY_COLORS[idx],
                           backgroundColor: "color-mix(in oklch, currentColor 12%, transparent)",
                         }}
                       >
@@ -188,9 +194,9 @@ export default function HomePage() {
                     color: "var(--text-secondary)",
                   }}
                 >
-                  &ldquo;Parecer certo é o maior inimigo de estar certo.&rdquo;
+                  &ldquo;{t.heroQuote}&rdquo;
                   <footer className="mt-1 text-xs not-italic font-mono" style={{ color: "var(--text-muted)" }}>
-                    — Diogo Augusto, QAlém do Código
+                    {t.heroQuoteAuthor}
                   </footer>
                 </blockquote>
               </div>
@@ -199,35 +205,38 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Latest Updates / Changelog Section */}
+      <LatestUpdates />
+
       {/* 4 Pillars Section */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6" data-qa-note="4 Pilares da Newsletter">
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6" data-qa-note="4 Pilares da Newsletter">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <p className="text-xs font-mono uppercase tracking-wider font-bold" style={{ color: "var(--accent-emerald)" }}>
-              Arquitetura Editorial
+              {t.pillarsEyebrow}
             </p>
             <h2 className="text-2xl sm:text-3xl font-extrabold mt-1">
-              Os 4 pilares do QAlém do Código
+              {t.pillarsTitle}
             </h2>
           </div>
           <Link
-            href="/edicoes"
+            href={localePath(locale, "/edicoes")}
             className="inline-flex items-center gap-1.5 text-sm font-bold hover:underline"
             style={{ color: "var(--accent-emerald)" }}
           >
-            Ver todas as {EDITIONS.length} edições
+            {t.pillarsSeeAll(editions.length)}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {PILLARS.map((pillar) => {
+          {pillars.map((pillar) => {
             const Icon = PILLAR_ICONS[pillar.id];
-            const count = EDITIONS.filter((e) => e.pillar === pillar.id).length;
+            const count = editions.filter((e) => e.pillar === pillar.id).length;
             return (
               <Link
                 key={pillar.id}
-                href={`/edicoes?pilar=${pillar.id}`}
+                href={localePath(locale, `/edicoes?pilar=${pillar.id}`)}
                 className="group rounded-2xl p-5 transition-all hover:-translate-y-1 flex flex-col justify-between"
                 style={{
                   backgroundColor: "var(--bg-surface)",
@@ -253,13 +262,16 @@ export default function HomePage() {
                   </p>
                 </div>
                 <p className="mt-4 text-xs font-mono font-bold" style={{ color: pillar.accent }}>
-                  {count} edições publicadas →
+                  {t.pillarsPublishedCount(count)}
                 </p>
               </Link>
             );
           })}
         </div>
       </section>
+
+      {/* Reader Origin Map Section */}
+      <AudienceMap />
 
       {/* Kids Arcade Spotlight Banner */}
       <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
@@ -281,18 +293,18 @@ export default function HomePage() {
                 }}
               >
                 <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-                NOVO • QAlém Kids Arcade
+                {t.kidsBadge}
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold">
-                QAlém Kids: aprenda QA jogando 🏆
+                {t.kidsTitle}
               </h2>
               <p className="text-base leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                4 jogos rápidos para celular e computador, com placar Top 10 e modo 2 jogadores para ver quem faz mais pontos!
+                {t.kidsDesc}
               </p>
             </div>
             <div className="lg:col-span-4 flex lg:justify-end">
               <Link
-                href="/kids"
+                href={localePath(locale, "/kids")}
                 className="inline-flex items-center gap-2.5 rounded-2xl px-6 py-4 text-base font-extrabold transition-transform hover:scale-[1.03]"
                 style={{
                   backgroundColor: "var(--accent-amber)",
@@ -300,7 +312,7 @@ export default function HomePage() {
                 }}
               >
                 <Gamepad2 className="h-5 w-5" aria-hidden="true" />
-                Entrar no Arcade Kids
+                {t.kidsCta}
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
             </div>
@@ -313,25 +325,25 @@ export default function HomePage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <p className="text-xs font-mono uppercase tracking-wider font-bold" style={{ color: "var(--accent-cyan)" }}>
-              Leituras Essenciais de 2026
+              {t.featuredEyebrow}
             </p>
             <h2 className="text-2xl sm:text-3xl font-extrabold mt-1">
-              Edições em destaque
+              {t.featuredTitle}
             </h2>
           </div>
           <Link
-            href="/edicoes"
+            href={localePath(locale, "/edicoes")}
             className="inline-flex items-center gap-1.5 text-sm font-bold hover:underline"
             style={{ color: "var(--accent-emerald)" }}
           >
-            Abrir acervo completo
+            {t.featuredSeeAll}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
           {featuredEditions.map((ed) => {
-            const pillar = getPillarInfo(ed.pillar);
+            const pillar = getPillarInfoForLocale(ed.pillar, locale);
             return (
               <article
                 key={ed.slug}
@@ -359,7 +371,10 @@ export default function HomePage() {
                   </div>
 
                   <h3 className="text-lg font-extrabold leading-snug">
-                    <Link href={`/edicoes/${ed.slug}`} className="hover:underline">
+                    <Link
+                      href={localePath(locale, `/edicoes/${ed.slug}`)}
+                      className="hover:underline"
+                    >
                       {ed.title}
                     </Link>
                   </h3>
@@ -383,14 +398,14 @@ export default function HomePage() {
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t" style={{ borderColor: "var(--border-subtle)" }}>
                   <div className="flex flex-wrap items-center gap-3">
                     <Link
-                      href={`/edicoes/${ed.slug}`}
+                      href={localePath(locale, `/edicoes/${ed.slug}`)}
                       className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold"
                       style={{
                         backgroundColor: "var(--accent-emerald)",
                         color: "#042016",
                       }}
                     >
-                      Ler artigo
+                      {t.readArticle}
                     </Link>
                     <a
                       href={ed.linkedinUrl}
@@ -399,13 +414,13 @@ export default function HomePage() {
                       className="inline-flex items-center gap-1.5 text-xs font-bold hover:underline"
                       style={{ color: "var(--text-secondary)" }}
                     >
-                      LinkedIn
+                      {t.linkedin}
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   </div>
                   {ed.relatedLab && (
                     <Link
-                      href={ed.relatedLab.href}
+                      href={localePath(locale, ed.relatedLab.href)}
                       className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold"
                       style={{
                         backgroundColor: "color-mix(in oklch, var(--accent-cyan) 15%, transparent)",
@@ -423,7 +438,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Sobre o autor */}
+      {/* About the Author */}
       <section className="mx-auto max-w-6xl px-4 pb-10 sm:px-6" aria-labelledby="home-sobre">
         <div
           className="rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-5"
@@ -438,21 +453,21 @@ export default function HomePage() {
           </div>
           <div className="flex-1 space-y-1.5">
             <p className="text-xs font-mono font-bold uppercase" style={{ color: "var(--accent-emerald)" }}>
-              Analista de Qualidade de Software Sênior · Pós em Engenharia de QA · 16+ anos em tecnologia
+              {t.authorEyebrow}
             </p>
             <h2 id="home-sobre" className="text-xl font-extrabold">
-              Quem escreve: Diogo Augusto
+              {t.authorTitle}
             </h2>
             <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
-              QA Sênior na Datamace e criador do QAlém do Código. Escrevo sobre o que os testes automatizados não enxergam: usabilidade, psicologia cognitiva, acessibilidade, ética e IA.
+              {t.authorDesc}
             </p>
           </div>
           <Link
-            href="/sobre"
+            href={localePath(locale, "/sobre")}
             className="min-h-[44px] inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-extrabold shrink-0"
             style={{ backgroundColor: "var(--accent-emerald)", color: "#042016" }}
           >
-            Conheça a história
+            {t.authorCta}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
@@ -468,10 +483,10 @@ export default function HomePage() {
           }}
         >
           <h2 className="text-2xl sm:text-3xl font-extrabold max-w-2xl mx-auto">
-            Acompanhe a newsletter no LinkedIn
+            {t.finalCtaTitle}
           </h2>
           <p className="text-base max-w-lg mx-auto" style={{ color: "var(--text-secondary)" }}>
-            Novas edições todo mês sobre QA, psicologia cognitiva, acessibilidade e IA.
+            {t.finalCtaDesc}
           </p>
           <div className="pt-2">
             <a
@@ -484,7 +499,7 @@ export default function HomePage() {
                 color: "#042016",
               }}
             >
-              Assinar gratuitamente no LinkedIn (680+ leitores)
+              {t.finalCtaBtn}
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>

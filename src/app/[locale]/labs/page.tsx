@@ -3,8 +3,19 @@ import { FlaskConical } from "lucide-react";
 import { NasaTlxLab } from "@/components/labs/NasaTlxLab";
 import { BelezaEnganaLab } from "@/components/labs/BelezaEnganaLab";
 import { EmpathySimulatorLab } from "@/components/labs/EmpathySimulatorLab";
+import { DEFAULT_LOCALE, Locale, isLocale } from "@/i18n/config";
+import { getDict } from "@/i18n/dictionaries";
 
-export default function LabsPage() {
+export default async function LabsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: rawLocale } = await params;
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+  const dict = getDict(locale);
+  const t = dict.labs;
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-10">
       <div className="space-y-3">
@@ -16,13 +27,11 @@ export default function LabsPage() {
           }}
         >
           <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
-          Laboratório Vivo de QA
+          {t.badge}
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold">
-          Laboratórios de QA
-        </h1>
+        <h1 className="text-3xl sm:text-4xl font-extrabold">{t.title}</h1>
         <p className="text-base max-w-xl" style={{ color: "var(--text-secondary)" }}>
-          Experimente na prática como medir carga cognitiva, achar bugs escondidos e testar acessibilidade.
+          {t.subtitle}
         </p>
 
         <div className="flex flex-wrap gap-2 pt-2">
@@ -35,7 +44,7 @@ export default function LabsPage() {
               color: "var(--accent-cyan)",
             }}
           >
-            #1 Calculadora NASA-TLX
+            {t.nav1}
           </a>
           <a
             href="#beleza-engana"
@@ -46,7 +55,7 @@ export default function LabsPage() {
               color: "var(--accent-amber)",
             }}
           >
-            #2 Desafio &ldquo;A Beleza Engana&rdquo;
+            {t.nav2}
           </a>
           <a
             href="#simulador-empatia"
@@ -57,7 +66,7 @@ export default function LabsPage() {
               color: "var(--accent-emerald)",
             }}
           >
-            #3 Simulador de Empatia
+            {t.nav3}
           </a>
         </div>
       </div>

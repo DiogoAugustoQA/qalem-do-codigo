@@ -2,8 +2,132 @@
 
 import React, { useEffect, useState } from "react";
 import { Accessibility, Timer, EyeOff, Hand, BrainCircuit, CheckCircle2, AlertTriangle } from "lucide-react";
+import { useLocale } from "@/context/LocaleContext";
+import type { Locale } from "@/i18n/config";
+
+interface EmpathySimulatorCopy {
+  badge: string;
+  title: string;
+  subtitle: string;
+  toggles: {
+    cruelTimeout: string;
+    lowVision: string;
+    motorTremor: string;
+    decisionFatigue: string;
+  };
+  miniAppTitle: string;
+  sessionExpires: (seconds: number) => string;
+  flashOffer: string;
+  expiredTitle: string;
+  expiredBody: string;
+  tryAgain: string;
+  submittedTitle: string;
+  submittedBody: string;
+  testAnother: string;
+  keyLabel: string;
+  keyPlaceholder: string;
+  amountLabel: string;
+  amountPlaceholder: string;
+  confirmTransfer: string;
+}
+
+const COPY: Record<Locale, EmpathySimulatorCopy> = {
+  pt: {
+    badge: "Lab #3 • Baseado em “O timeout da exclusão” & “O Cansaço Invisível”",
+    title: "Simulador de Empatia Digital",
+    subtitle:
+      "Ligue os obstáculos abaixo e tente fazer o PIX. Veja como um fluxo pode excluir usuários reais.",
+    toggles: {
+      cruelTimeout: "Timeout Cruel (20s)",
+      lowVision: "Baixa Visão / Baixo Contraste",
+      motorTremor: "Dificuldade Motora (Alvo Tremido)",
+      decisionFatigue: "Fadiga de Decisão (Ruído)",
+    },
+    miniAppTitle: "Transferência Rápida • Banco Exemplo",
+    sessionExpires: (seconds) => `Sessão expira em ${seconds}s`,
+    flashOffer:
+      "⚡ OFERTA RELÂMPAGO! Escolha entre 6 planos de seguro PIX, cashback turbo ou empréstimo pré-aprovado antes de continuar!",
+    expiredTitle:
+      "Sessão expirada! Todos os dados digitados foram apagados.",
+    expiredBody:
+      "É exatamente assim que um timeout curto sem aviso rouba a autonomia de idosos e pessoas que precisam conferir um número com calma.",
+    tryAgain: "Tentar novamente",
+    submittedTitle: "Transferência concluída!",
+    submittedBody:
+      "Agora compare como foi preencher com e sem os filtros de barreira ativados.",
+    testAnother: "Testar outro cenário",
+    keyLabel: "Chave PIX da pessoa",
+    keyPlaceholder: "ex: vovo@email.com",
+    amountLabel: "Valor (R$)",
+    amountPlaceholder: "ex: 150,00",
+    confirmTransfer: "Confirmar transferência",
+  },
+  en: {
+    badge: "Lab #3 • Based on “The Timeout of Exclusion” & “The Invisible Fatigue”",
+    title: "Digital Empathy Simulator",
+    subtitle:
+      "Turn on the barriers below and try completing the instant transfer. See how a flow can exclude real users.",
+    toggles: {
+      cruelTimeout: "Cruel Timeout (20s)",
+      lowVision: "Low Vision / Low Contrast",
+      motorTremor: "Motor Difficulty (Shaky Target)",
+      decisionFatigue: "Decision Fatigue (Noise)",
+    },
+    miniAppTitle: "Quick Transfer • Example Bank",
+    sessionExpires: (seconds) => `Session expires in ${seconds}s`,
+    flashOffer:
+      "⚡ FLASH OFFER! Choose from 6 transfer protection plans, turbo cashback, or a pre-approved loan before continuing!",
+    expiredTitle:
+      "Session expired! All entered data has been cleared.",
+    expiredBody:
+      "This is exactly how a short, unannounced timeout strips autonomy from older adults and anyone who needs time to double-check a number.",
+    tryAgain: "Try again",
+    submittedTitle: "Transfer complete!",
+    submittedBody:
+      "Now compare how it felt to complete the form with and without the barrier filters enabled.",
+    testAnother: "Test another scenario",
+    keyLabel: "Recipient transfer key",
+    keyPlaceholder: "e.g. grandma@email.com",
+    amountLabel: "Amount ($)",
+    amountPlaceholder: "e.g. 150.00",
+    confirmTransfer: "Confirm transfer",
+  },
+  es: {
+    badge: "Lab #3 • Basado en “El timeout de la exclusión” y “El Cansancio Invisible”",
+    title: "Simulador de Empatía Digital",
+    subtitle:
+      "Activa los obstáculos de abajo e intenta hacer la transferencia. Observa cómo un flujo puede excluir a usuarios reales.",
+    toggles: {
+      cruelTimeout: "Timeout Cruel (20s)",
+      lowVision: "Baja Visión / Bajo Contraste",
+      motorTremor: "Dificultad Motora (Objetivo Inestable)",
+      decisionFatigue: "Fatiga de Decisión (Ruido)",
+    },
+    miniAppTitle: "Transferencia Rápida • Banco Ejemplo",
+    sessionExpires: (seconds) => `La sesión expira en ${seconds}s`,
+    flashOffer:
+      "⚡ ¡OFERTA RELÁMPAGO! Elige entre 6 planes de seguro de transferencia, cashback turbo o un préstamo preaprobado antes de continuar.",
+    expiredTitle:
+      "¡Sesión expirada! Todos los datos ingresados se han borrado.",
+    expiredBody:
+      "Así es exactamente como un tiempo límite corto sin aviso quita autonomía a personas mayores y a quienes necesitan verificar un número con calma.",
+    tryAgain: "Intentar de nuevo",
+    submittedTitle: "¡Transferencia completada!",
+    submittedBody:
+      "Ahora compara cómo fue completar el formulario con y sin los filtros de barrera activados.",
+    testAnother: "Probar otro escenario",
+    keyLabel: "Clave o alias del destinatario",
+    keyPlaceholder: "ej.: abuela@email.com",
+    amountLabel: "Monto ($)",
+    amountPlaceholder: "ej.: 150,00",
+    confirmTransfer: "Confirmar transferencia",
+  },
+};
 
 export function EmpathySimulatorLab() {
+  const locale = useLocale();
+  const copy = COPY[locale];
+
   const [cruelTimeout, setCruelTimeout] = useState(false);
   const [lowVision, setLowVision] = useState(false);
   const [motorTremor, setMotorTremor] = useState(false);
@@ -58,13 +182,13 @@ export function EmpathySimulatorLab() {
       <div className="space-y-1">
         <div className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider" style={{ color: "var(--accent-emerald)" }}>
           <Accessibility className="h-4 w-4" aria-hidden="true" />
-          Lab #3 • Baseado em &ldquo;O timeout da exclusão&rdquo; &amp; &ldquo;O Cansaço Invisível&rdquo;
+          {copy.badge}
         </div>
         <h2 className="text-2xl font-extrabold">
-          Simulador de Empatia Digital
+          {copy.title}
         </h2>
         <p className="text-sm max-w-xl" style={{ color: "var(--text-secondary)" }}>
-          Ligue os obstáculos abaixo e tente fazer o PIX. Veja como um fluxo pode excluir usuários reais.
+          {copy.subtitle}
         </p>
       </div>
 
@@ -72,7 +196,8 @@ export function EmpathySimulatorLab() {
       <div className="flex flex-wrap gap-2.5">
         {[
           {
-            label: "Timeout Cruel (20s)",
+            id: "cruel-timeout",
+            label: copy.toggles.cruelTimeout,
             active: cruelTimeout,
             toggle: () => {
               setCruelTimeout((v) => !v);
@@ -82,19 +207,22 @@ export function EmpathySimulatorLab() {
             icon: Timer,
           },
           {
-            label: "Baixa Visão / Baixo Contraste",
+            id: "low-vision",
+            label: copy.toggles.lowVision,
             active: lowVision,
             toggle: () => setLowVision((v) => !v),
             icon: EyeOff,
           },
           {
-            label: "Dificuldade Motora (Alvo Tremido)",
+            id: "motor-tremor",
+            label: copy.toggles.motorTremor,
             active: motorTremor,
             toggle: () => setMotorTremor((v) => !v),
             icon: Hand,
           },
           {
-            label: "Fadiga de Decisão (Ruído)",
+            id: "decision-fatigue",
+            label: copy.toggles.decisionFatigue,
             active: decisionFatigue,
             toggle: () => setDecisionFatigue((v) => !v),
             icon: BrainCircuit,
@@ -103,7 +231,7 @@ export function EmpathySimulatorLab() {
           const Icon = f.icon;
           return (
             <button
-              key={f.label}
+              key={f.id}
               type="button"
               onClick={f.toggle}
               aria-pressed={f.active}
@@ -135,7 +263,7 @@ export function EmpathySimulatorLab() {
         }}
       >
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-bold text-base">Transferência Rápida • Banco Exemplo</h3>
+          <h3 className="font-bold text-base">{copy.miniAppTitle}</h3>
           {cruelTimeout && !submitted && (
             <span
               className="rounded-lg px-2.5 py-1 text-xs font-mono font-extrabold"
@@ -145,7 +273,7 @@ export function EmpathySimulatorLab() {
                 color: secondsLeft <= 7 ? "#ffffff" : "var(--accent-amber)",
               }}
             >
-              Sessão expira em {secondsLeft}s
+              {copy.sessionExpires(secondsLeft)}
             </span>
           )}
         </div>
@@ -160,7 +288,7 @@ export function EmpathySimulatorLab() {
             }}
           >
             <p className="font-bold">
-              ⚡ OFERTA RELÂMPAGO! Escolha entre 6 planos de seguro PIX, cashback turbo ou empréstimo pré-aprovado antes de continuar!
+              {copy.flashOffer}
             </p>
           </div>
         )}
@@ -169,10 +297,10 @@ export function EmpathySimulatorLab() {
           <div className="rounded-xl p-5 text-center space-y-3" style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--accent-coral)" }}>
             <AlertTriangle className="h-8 w-8 mx-auto" style={{ color: "var(--accent-coral)" }} />
             <p className="font-extrabold text-sm">
-              Sessão expirada! Todos os dados digitados foram apagados.
+              {copy.expiredTitle}
             </p>
             <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
-              É exatamente assim que um timeout curto sem aviso rouba a autonomia de idosos e pessoas que precisam conferir um número com calma.
+              {copy.expiredBody}
             </p>
             <button
               type="button"
@@ -180,15 +308,15 @@ export function EmpathySimulatorLab() {
               className="rounded-xl px-4 py-2 text-xs font-bold cursor-pointer"
               style={{ backgroundColor: "var(--accent-emerald)", color: "#042016" }}
             >
-              Tentar novamente
+              {copy.tryAgain}
             </button>
           </div>
         ) : submitted ? (
           <div className="rounded-xl p-5 text-center space-y-3" style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--accent-emerald)" }}>
             <CheckCircle2 className="h-8 w-8 mx-auto" style={{ color: "var(--accent-emerald)" }} />
-            <p className="font-extrabold text-sm">Transferência concluída!</p>
+            <p className="font-extrabold text-sm">{copy.submittedTitle}</p>
             <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
-              Agora compare como foi preencher com e sem os filtros de barreira ativados.
+              {copy.submittedBody}
             </p>
             <button
               type="button"
@@ -196,14 +324,14 @@ export function EmpathySimulatorLab() {
               className="rounded-xl px-4 py-2 text-xs font-bold cursor-pointer"
               style={{ backgroundColor: "var(--accent-emerald)", color: "#042016" }}
             >
-              Testar outro cenário
+              {copy.testAnother}
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label htmlFor="sim-pix" className="block text-xs font-bold mb-1">
-                Chave PIX da pessoa
+                {copy.keyLabel}
               </label>
               <input
                 id="sim-pix"
@@ -211,7 +339,7 @@ export function EmpathySimulatorLab() {
                 required
                 value={pixKey}
                 onChange={(e) => setPixKey(e.target.value)}
-                placeholder="ex: vovo@email.com"
+                placeholder={copy.keyPlaceholder}
                 className="w-full rounded-xl px-3.5 py-2.5 text-sm"
                 style={{
                   backgroundColor: "var(--bg-surface)",
@@ -223,7 +351,7 @@ export function EmpathySimulatorLab() {
 
             <div>
               <label htmlFor="sim-amount" className="block text-xs font-bold mb-1">
-                Valor (R$)
+                {copy.amountLabel}
               </label>
               <input
                 id="sim-amount"
@@ -231,7 +359,7 @@ export function EmpathySimulatorLab() {
                 required
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                placeholder="ex: 150,00"
+                placeholder={copy.amountPlaceholder}
                 className="w-full rounded-xl px-3.5 py-2.5 text-sm"
                 style={{
                   backgroundColor: "var(--bg-surface)",
@@ -251,7 +379,7 @@ export function EmpathySimulatorLab() {
                 color: "#042016",
               }}
             >
-              Confirmar transferência
+              {copy.confirmTransfer}
             </button>
           </form>
         )}

@@ -1,10 +1,20 @@
 import { ImageResponse } from "next/og";
+import { DEFAULT_LOCALE, Locale, isLocale } from "@/i18n/config";
+import { getDict } from "@/i18n/dictionaries";
 
-export const alt = "QAlém do Código — Laboratório Vivo de Qualidade Humana & QAlém Kids";
+export const alt = "QAlém do Código — Newsletter & Living Lab";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: rawLocale } = await params;
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+  const dict = getDict(locale);
+
   return new ImageResponse(
     (
       <div
@@ -46,15 +56,15 @@ export default function OpenGraphImage() {
           >
             QA
           </div>
-          <span>QAlém do Código • Newsletter &amp; Laboratório Vivo</span>
+          <span>{dict.meta.ogBannerTop}</span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-          <div style={{ fontSize: "62px", fontWeight: 900, lineHeight: 1.1 }}>
-            Qualidade além do código: tecnologia, pessoas e propósitos.
+          <div style={{ fontSize: "60px", fontWeight: 900, lineHeight: 1.1 }}>
+            {dict.meta.ogBannerHeadline}
           </div>
           <div style={{ fontSize: "28px", color: "#cbd5e1", lineHeight: 1.35 }}>
-            Acervo de edições • Labs interativos de QA • QAlém Kids Arcade
+            {dict.meta.ogBannerSub}
           </div>
         </div>
 
@@ -69,9 +79,9 @@ export default function OpenGraphImage() {
             color: "#94a3b8",
           }}
         >
-          <span>Por Diogo Augusto — QA Sênior</span>
+          <span>{dict.meta.ogBannerAuthor}</span>
           <span style={{ color: "#fbbf24", fontWeight: 700 }}>
-            Psicologia Cognitiva • Acessibilidade • Ética • IA
+            {dict.meta.ogBannerPillars}
           </span>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,32 +12,76 @@ import {
   Clock,
   User,
 } from "lucide-react";
-import { EDITIONS, getPillarInfo } from "@/data/editions";
+import { EDITIONS } from "@/data/editions";
+import {
+  getEditions,
+  getPillarInfoForLocale,
+} from "@/data/editionsI18n";
 import { getArticleBackup } from "@/data/articleBackups";
 import { ArticleMarkdown } from "@/components/ArticleMarkdown";
 import {
   DownloadBackupButton,
   ReadingProgressBar,
 } from "@/components/ArticleBackupActions";
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  Locale,
+  isLocale,
+  localePath,
+} from "@/i18n/config";
+import { getDict } from "@/i18n/dictionaries";
 
 export function generateStaticParams() {
-  return EDITIONS.map((ed) => ({ slug: ed.slug }));
+  return LOCALES.flatMap((locale) =>
+    EDITIONS.map((ed) => ({ locale, slug: ed.slug }))
+  );
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}): Promise<Metadata> {
+  const { locale: rawLocale, slug } = await params;
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+  const editions = getEditions(locale);
+  const edition = editions.find((e) => e.slug === slug);
+  if (!edition) return {};
+
+  return {
+    title: `${edition.title} | QAlém do Código`,
+    description: edition.summary,
+    alternates: {
+      canonical: localePath(locale, `/edicoes/${slug}`),
+      languages: {
+        "pt-BR": `/edicoes/${slug}`,
+        en: `/en/edicoes/${slug}`,
+        es: `/es/edicoes/${slug}`,
+      },
+    },
+  };
 }
 
 export default async function EditionBackupPage({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }) {
-  const { slug } = await params;
-  const idx = EDITIONS.findIndex((e) => e.slug === slug);
+  const { locale: rawLocale, slug } = await params;
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+  const dict = getDict(locale);
+  const t = dict.editions;
+
+  const editions = getEditions(locale);
+  const idx = editions.findIndex((e) => e.slug === slug);
   if (idx === -1) notFound();
 
-  const edition = EDITIONS[idx];
-  const pillar = getPillarInfo(edition.pillar);
-  const fullContent = getArticleBackup(edition.slug);
-  const prevEdition = idx > 0 ? EDITIONS[idx - 1] : null;
-  const nextEdition = idx < EDITIONS.length - 1 ? EDITIONS[idx + 1] : null;
+  const edition = editions[idx];
+  const pillar = getPillarInfoForLocale(edition.pillar, locale);
+  const fullContent = getArticleBackup(edition.slug, locale);
+  const prevEdition = idx > 0 ? editions[idx - 1] : null;
+  const nextEdition = idx < editions.length - 1 ? editions[idx + 1] : null;
 
   return (
     <>
@@ -45,12 +90,12 @@ export default async function EditionBackupPage({
         {/* Back link */}
         <div>
           <Link
-            href="/edicoes"
+            href={localePath(locale, "/edicoes")}
             className="inline-flex items-center gap-1.5 text-xs font-mono font-bold hover:underline"
             style={{ color: "var(--accent-emerald)" }}
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Voltar para todas as edições
+            {t.backToAll}
           </Link>
         </div>
 
@@ -70,7 +115,7 @@ export default async function EditionBackupPage({
               }}
             >
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              Edição Oficial • QAlém do Código
+              {t.officialBadge}
             </span>
             <span
               className="rounded-full px-3 py-1 font-bold"
@@ -102,7 +147,7 @@ export default async function EditionBackupPage({
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-              {edition.readTime} de leitura
+              {edition.readTime} {t.readTimeSuffix}
             </span>
           </div>
 
@@ -118,7 +163,7 @@ export default async function EditionBackupPage({
                 color: "#042016",
               }}
             >
-              Ler publicação original no LinkedIn
+              {t.readOriginalLinkedIn}
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
 
@@ -132,7 +177,7 @@ export default async function EditionBackupPage({
 
             {edition.relatedLab && (
               <Link
-                href={edition.relatedLab.href}
+                href={localePath(locale, edition.relatedLab.href)}
                 className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold"
                 style={{
                   backgroundColor: "color-mix(in oklch, var(--accent-cyan) 16%, transparent)",
@@ -146,7 +191,7 @@ export default async function EditionBackupPage({
           </div>
         </header>
 
-        {/* Full Verbatim Article Body */}
+        {/* Full Article Body */}
         <div
           className="rounded-3xl p-6 sm:p-10"
           style={{
@@ -167,10 +212,10 @@ export default async function EditionBackupPage({
         >
           <div className="space-y-1">
             <p className="text-xs font-mono font-bold uppercase" style={{ color: "var(--accent-emerald)" }}>
-              Vamos continuar essa conversa?
+              {t.continueConvoEyebrow}
             </p>
             <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
-              Gostou desta edição ou já viveu algo parecido no seu time? Deixe seu comentário e compartilhe sua visão com a comunidade lá no LinkedIn!
+              {t.continueConvoText}
             </p>
           </div>
           <a
@@ -183,19 +228,19 @@ export default async function EditionBackupPage({
               color: "#042016",
             }}
           >
-            Comentar no LinkedIn
+            {t.commentLinkedIn}
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         </div>
 
         {/* Prev / Next Navigation */}
         <nav
-          aria-label="Navegação entre edições"
+          aria-label={t.navAria}
           className="grid gap-4 sm:grid-cols-2 pt-2"
         >
           {prevEdition ? (
             <Link
-              href={`/edicoes/${prevEdition.slug}`}
+              href={localePath(locale, `/edicoes/${prevEdition.slug}`)}
               className="rounded-2xl p-4 space-y-1 transition-colors hover:opacity-90"
               style={{
                 backgroundColor: "var(--bg-surface)",
@@ -203,7 +248,7 @@ export default async function EditionBackupPage({
               }}
             >
               <span className="text-[11px] font-mono inline-flex items-center gap-1" style={{ color: "var(--text-muted)" }}>
-                <ArrowLeft className="h-3 w-3" /> Edição mais recente
+                <ArrowLeft className="h-3 w-3" /> {t.newerEdition}
               </span>
               <p className="text-sm font-bold line-clamp-2">{prevEdition.title}</p>
             </Link>
@@ -213,7 +258,7 @@ export default async function EditionBackupPage({
 
           {nextEdition && (
             <Link
-              href={`/edicoes/${nextEdition.slug}`}
+              href={localePath(locale, `/edicoes/${nextEdition.slug}`)}
               className="rounded-2xl p-4 space-y-1 text-right transition-colors hover:opacity-90"
               style={{
                 backgroundColor: "var(--bg-surface)",
@@ -221,7 +266,7 @@ export default async function EditionBackupPage({
               }}
             >
               <span className="text-[11px] font-mono inline-flex items-center justify-end gap-1" style={{ color: "var(--text-muted)" }}>
-                Edição anterior <ArrowRight className="h-3 w-3" />
+                {t.olderEdition} <ArrowRight className="h-3 w-3" />
               </span>
               <p className="text-sm font-bold line-clamp-2">{nextEdition.title}</p>
             </Link>
