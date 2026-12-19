@@ -22,6 +22,9 @@ import {
   Clock,
   Check,
   Sparkles,
+  ChevronDown,
+  ChevronUp,
+  AlertCircle,
 } from "lucide-react";
 import { NewsCategory, NewsItem } from "@/lib/techNews";
 import { sanitizeNewsSearchInput } from "@/lib/inputSanitizer";
@@ -60,6 +63,18 @@ const NEWS_COPY: Record<
     filterUx: string;
     filterTech: string;
     readSource: string;
+    readMoreNews: string;
+    readLessNews: string;
+    expandedDefaultTitle: string;
+    expandedDefaultDesc: string;
+    updatedStatus: (time: string, sources: number) => string;
+    errorNews: string;
+    retry: string;
+    opensNewTab: string;
+    searchNewsAria: string;
+    searchArticlesAria: string;
+    resultsAnnounce: (count: number) => string;
+    originalOnlyBadge: string;
     readArticle: string;
     backToArticles: string;
     readOriginalLinkedIn: string;
@@ -108,6 +123,23 @@ const NEWS_COPY: Record<
     filterUx: "UX & A11y",
     filterTech: "Tech & IA",
     readSource: "Ler na fonte",
+    readMoreNews: "Ler mais da notícia",
+    readLessNews: "Mostrar resumo",
+    expandedDefaultTitle: "Notícias mais completas por padrão",
+    expandedDefaultDesc:
+      "Mostra automaticamente mais parágrafos de cada notícia na lista, sem precisar clicar em \"Ler mais\".",
+    updatedStatus: (time, sources) =>
+      sources > 0
+        ? `Atualizado às ${time} · ${sources} fontes ativas`
+        : `Atualizado às ${time}`,
+    errorNews: "Não foi possível carregar as notícias agora.",
+    retry: "Tentar novamente",
+    opensNewTab: "(abre em nova aba)",
+    searchNewsAria: "Pesquisar notícias de QA, UX e tecnologia",
+    searchArticlesAria: "Pesquisar artigos publicados da newsletter",
+    resultsAnnounce: (count) =>
+      count === 1 ? "1 notícia encontrada." : `${count} notícias encontradas.`,
+    originalOnlyBadge: "Texto no idioma original",
     readArticle: "Ler artigo",
     backToArticles: "Voltar para artigos",
     readOriginalLinkedIn: "Ver no LinkedIn",
@@ -160,6 +192,23 @@ const NEWS_COPY: Record<
     filterUx: "UX & A11y",
     filterTech: "Tech & AI",
     readSource: "Read source",
+    readMoreNews: "Read more of this story",
+    readLessNews: "Show summary",
+    expandedDefaultTitle: "Longer news excerpts by default",
+    expandedDefaultDesc:
+      "Automatically displays more paragraphs from each story in the feed without clicking \"Read more\".",
+    updatedStatus: (time, sources) =>
+      sources > 0
+        ? `Updated at ${time} · ${sources} active sources`
+        : `Updated at ${time}`,
+    errorNews: "Could not load news feeds right now.",
+    retry: "Try again",
+    opensNewTab: "(opens in a new tab)",
+    searchNewsAria: "Search QA, UX, and tech news",
+    searchArticlesAria: "Search published newsletter articles",
+    resultsAnnounce: (count) =>
+      count === 1 ? "1 story found." : `${count} stories found.`,
+    originalOnlyBadge: "Original language",
     readArticle: "Read article",
     backToArticles: "Back to articles",
     readOriginalLinkedIn: "View on LinkedIn",
@@ -211,6 +260,25 @@ const NEWS_COPY: Record<
     filterUx: "UX y A11y",
     filterTech: "Tech e IA",
     readSource: "Leer fuente",
+    readMoreNews: "Leer más de la noticia",
+    readLessNews: "Mostrar resumen",
+    expandedDefaultTitle: "Noticias más completas por defecto",
+    expandedDefaultDesc:
+      "Muestra automáticamente más párrafos de cada noticia en la lista sin tener que pulsar \"Leer más\".",
+    updatedStatus: (time, sources) =>
+      sources > 0
+        ? `Actualizado a las ${time} · ${sources} fuentes activas`
+        : `Actualizado a las ${time}`,
+    errorNews: "No se pudieron cargar las noticias ahora.",
+    retry: "Intentar de nuevo",
+    opensNewTab: "(se abre en una pestaña nueva)",
+    searchNewsAria: "Buscar noticias de QA, UX y tecnología",
+    searchArticlesAria: "Buscar artículos publicados de la newsletter",
+    resultsAnnounce: (count) =>
+      count === 1
+        ? "1 noticia encontrada."
+        : `${count} noticias encontradas.`,
+    originalOnlyBadge: "Texto en idioma original",
     readArticle: "Leer artículo",
     backToArticles: "Volver a artículos",
     readOriginalLinkedIn: "Ver en LinkedIn",
@@ -254,13 +322,11 @@ const ORIGINAL_LANG_NAMES: Record<Locale, Record<Locale, string>> = {
   es: { pt: "Portugués", en: "Inglés", es: "Español" },
 };
 
-function detectDefaultAppLocale(): Locale {
-  if (typeof navigator === "undefined") return "en";
-  const lang = (navigator.language || "en").toLowerCase();
-  if (lang.startsWith("pt")) return "pt";
-  if (lang.startsWith("es")) return "es";
-  return "en";
-}
+const CATEGORY_COLORS: Record<NewsCategory, string> = {
+  qa: "var(--accent-emerald)",
+  ux: "var(--accent-cyan)",
+  tech: "var(--accent-amber)",
+};
 
 export function QalemNewsApp() {
   const locale = useLocale();
@@ -273,13 +339,18 @@ export function QalemNewsApp() {
   const [tab, setTab] = useState<AppTab>("news");
   const [themePref, setThemePref] = useState<NewsThemePref>("system");
   const [easyRead, setEasyRead] = useState<boolean>(true);
+  const [expandedByDefault, setExpandedByDefault] = useState<boolean>(false);
   const [prefsLoaded, setPrefsLoaded] = useState(false);
 
   // News state
   const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
   const [loadingNews, setLoadingNews] = useState(true);
+  const [newsError, setNewsError] = useState(false);
+  const [updatedAt, setUpdatedAt] = useState<string>("");
+  const [liveSources, setLiveSources] = useState<number>(0);
   const [newsCategory, setNewsCategory] = useState<NewsCategory | "all">("all");
   const [newsRawQuery, setNewsRawQuery] = useState("");
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
   // Articles state
   const [articleRawQuery, setArticleRawQuery] = useState("");
@@ -291,7 +362,7 @@ export function QalemNewsApp() {
   const [installed, setInstalled] = useState(false);
   const [showManualInstall, setShowManualInstall] = useState(false);
 
-  // Load saved app preferences + auto-detect language on first launch (default EN if not PT/EN/ES)
+  // Load saved app preferences without forcing an unexpected locale redirect
   useEffect(() => {
     try {
       const savedRaw = localStorage.getItem(NEWS_PREFS_KEY);
@@ -299,26 +370,25 @@ export function QalemNewsApp() {
         const saved = JSON.parse(savedRaw);
         if (saved.themePref) setThemePref(saved.themePref);
         if (typeof saved.easyRead === "boolean") setEasyRead(saved.easyRead);
+        if (typeof saved.expandedByDefault === "boolean") {
+          setExpandedByDefault(saved.expandedByDefault);
+        }
       } else {
-        // First time opening QAlém News: follow device language (fallback to EN)
-        const detected = detectDefaultAppLocale();
         localStorage.setItem(
           NEWS_PREFS_KEY,
           JSON.stringify({
             themePref: "system",
             easyRead: true,
+            expandedByDefault: false,
             manualLangChosen: false,
           })
         );
-        if (detected !== locale) {
-          router.replace(localePath(detected, "/news"));
-        }
       }
     } catch {
       // ignore storage errors
     }
     setPrefsLoaded(true);
-  }, [locale, router]);
+  }, []);
 
   // Apply System theme (Android/iOS prefers-color-scheme) or chosen theme
   useEffect(() => {
@@ -347,14 +417,14 @@ export function QalemNewsApp() {
       const prev = JSON.parse(localStorage.getItem(NEWS_PREFS_KEY) || "{}");
       localStorage.setItem(
         NEWS_PREFS_KEY,
-        JSON.stringify({ ...prev, themePref, easyRead })
+        JSON.stringify({ ...prev, themePref, easyRead, expandedByDefault })
       );
     } catch {
       // ignore
     }
 
     return () => mq.removeEventListener("change", listener);
-  }, [themePref, easyRead, prefsLoaded, setTheme]);
+  }, [themePref, easyRead, expandedByDefault, prefsLoaded, setTheme]);
 
   // Listen for Android/Chrome PWA install prompt
   useEffect(() => {
@@ -408,23 +478,31 @@ export function QalemNewsApp() {
   };
 
   // Fetch RSS news (translated to active locale)
-  const fetchNews = async (targetLocale: Locale = locale) => {
+  const fetchNews = async (targetLocale: Locale = locale, force = false) => {
     setLoadingNews(true);
+    setNewsError(false);
     try {
-      const res = await fetch(`/api/tech-news?lang=${targetLocale}`);
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.items)) setNewsItems(data.items);
+      const url = `/api/tech-news?lang=${targetLocale}${force ? "&refresh=1" : ""}`;
+      const res = await fetch(url, { cache: force ? "no-store" : "default" });
+      if (!res.ok) {
+        setNewsError(true);
+        return;
+      }
+      const data = await res.json();
+      if (Array.isArray(data.items)) {
+        setNewsItems(data.items);
+        setUpdatedAt(typeof data.updatedAt === "string" ? data.updatedAt : "");
+        setLiveSources(typeof data.liveSources === "number" ? data.liveSources : 0);
       }
     } catch {
-      // ignore
+      setNewsError(true);
     } finally {
       setLoadingNews(false);
     }
   };
 
   useEffect(() => {
-    fetchNews(locale);
+    fetchNews(locale, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locale]);
 
@@ -432,6 +510,14 @@ export function QalemNewsApp() {
     () => sanitizeNewsSearchInput(newsRawQuery),
     [newsRawQuery]
   );
+
+  const categoryCounts = useMemo(() => {
+    const counts = { all: newsItems.length, qa: 0, ux: 0, tech: 0 };
+    for (const item of newsItems) {
+      counts[item.category] += 1;
+    }
+    return counts;
+  }, [newsItems]);
 
   const filteredNews = useMemo(() => {
     if (sanitizedNews.blocked) return [];
@@ -443,10 +529,18 @@ export function QalemNewsApp() {
         !q ||
         item.title.toLowerCase().includes(q) ||
         item.summary.toLowerCase().includes(q) ||
+        (item.excerpt || "").toLowerCase().includes(q) ||
         item.source.toLowerCase().includes(q);
       return matchCat && matchQ;
     });
   }, [newsItems, newsCategory, sanitizedNews]);
+
+  const toggleExpanded = (id: string) => {
+    setExpandedIds((prev) => {
+      const current = prev[id] ?? expandedByDefault;
+      return { ...prev, [id]: !current };
+    });
+  };
 
   const editions = useMemo(() => getEditions(locale), [locale]);
   const sanitizedArticles = useMemo(
@@ -475,10 +569,23 @@ export function QalemNewsApp() {
   );
 
   const formatDate = (iso: string) => {
+    if (!iso) return "";
     try {
       return new Intl.DateTimeFormat(LOCALE_META[locale].htmlLang, {
         day: "2-digit",
         month: "short",
+      }).format(new Date(iso));
+    } catch {
+      return "";
+    }
+  };
+
+  const formatTime = (iso: string) => {
+    if (!iso) return "";
+    try {
+      return new Intl.DateTimeFormat(LOCALE_META[locale].htmlLang, {
+        hour: "2-digit",
+        minute: "2-digit",
       }).format(new Date(iso));
     } catch {
       return "";
@@ -608,6 +715,7 @@ export function QalemNewsApp() {
                   autoComplete="off"
                   spellCheck={false}
                   placeholder={t.searchNewsPlaceholder}
+                  aria-label={t.searchNewsAria}
                   aria-invalid={sanitizedNews.blocked}
                   className="w-full rounded-xl pl-10 pr-4 py-2.5 text-sm"
                   style={{
@@ -623,7 +731,7 @@ export function QalemNewsApp() {
               </div>
               <button
                 type="button"
-                onClick={() => fetchNews(locale)}
+                onClick={() => fetchNews(locale, true)}
                 disabled={loadingNews}
                 aria-label={t.refresh}
                 className="rounded-xl p-2.5 cursor-pointer"
@@ -640,36 +748,62 @@ export function QalemNewsApp() {
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
-              {(
-                [
-                  { id: "all", label: t.filterAll },
-                  { id: "qa", label: t.filterQa },
-                  { id: "ux", label: t.filterUx },
-                  { id: "tech", label: t.filterTech },
-                ] as const
-              ).map((cat) => {
-                const active = newsCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setNewsCategory(cat.id)}
-                    aria-pressed={active}
-                    className="rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer"
-                    style={{
-                      backgroundColor: active
-                        ? "var(--accent-emerald)"
-                        : "var(--bg-surface)",
-                      color: active ? "#042016" : "var(--text-secondary)",
-                      border: "1px solid var(--border-subtle)",
-                    }}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    { id: "all", label: t.filterAll },
+                    { id: "qa", label: t.filterQa },
+                    { id: "ux", label: t.filterUx },
+                    { id: "tech", label: t.filterTech },
+                  ] as const
+                ).map((cat) => {
+                  const active = newsCategory === cat.id;
+                  const count = categoryCounts[cat.id];
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setNewsCategory(cat.id)}
+                      aria-pressed={active}
+                      className="rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+                      style={{
+                        backgroundColor: active
+                          ? "var(--accent-emerald)"
+                          : "var(--bg-surface)",
+                        color: active ? "#042016" : "var(--text-secondary)",
+                        border: "1px solid var(--border-subtle)",
+                      }}
+                    >
+                      <span>{cat.label}</span>
+                      {newsItems.length > 0 && (
+                        <span
+                          className="text-[10px] font-mono opacity-80"
+                          aria-hidden="true"
+                        >
+                          ({count})
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {updatedAt && (
+                <p
+                  className="text-[11px] font-mono"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  {t.updatedStatus(formatTime(updatedAt), liveSources)}
+                </p>
+              )}
             </div>
+
+            <p className="sr-only" aria-live="polite" aria-atomic="true">
+              {!loadingNews && !sanitizedNews.blocked && !newsError
+                ? t.resultsAnnounce(filteredNews.length)
+                : ""}
+            </p>
 
             {sanitizedNews.blocked && (
               <div
@@ -723,6 +857,33 @@ export function QalemNewsApp() {
                   />
                 ))}
               </div>
+            ) : newsError && newsItems.length === 0 ? (
+              <div
+                role="alert"
+                className="rounded-2xl p-8 text-center space-y-3 text-sm"
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  border: "1px solid var(--border-subtle)",
+                }}
+              >
+                <AlertCircle
+                  className="h-6 w-6 mx-auto"
+                  style={{ color: "var(--accent-coral)" }}
+                  aria-hidden="true"
+                />
+                <p className="font-bold">{t.errorNews}</p>
+                <button
+                  type="button"
+                  onClick={() => fetchNews(locale, true)}
+                  className="rounded-xl px-4 py-2 text-xs font-extrabold cursor-pointer"
+                  style={{
+                    backgroundColor: "var(--accent-emerald)",
+                    color: "#042016",
+                  }}
+                >
+                  {t.retry}
+                </button>
+              </div>
             ) : !sanitizedNews.blocked && filteredNews.length === 0 ? (
               <div
                 className="rounded-2xl p-8 text-center space-y-2 text-sm"
@@ -746,87 +907,177 @@ export function QalemNewsApp() {
               </div>
             ) : (
               <ol className="space-y-3">
-                {filteredNews.map((item) => (
-                  <li
-                    key={item.id}
-                    className={`rounded-2xl p-4 space-y-2 ${
-                      easyRead ? "space-y-2.5" : ""
-                    }`}
-                    style={{
-                      backgroundColor: "var(--bg-surface)",
-                      border: "1px solid var(--border-subtle)",
-                    }}
-                  >
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
-                      <span
-                        className="rounded-full px-2.5 py-0.5 font-bold"
-                        style={{
-                          backgroundColor:
-                            "color-mix(in oklch, var(--accent-emerald) 15%, transparent)",
-                          color: "var(--accent-emerald)",
-                        }}
-                      >
-                        {item.source}
-                      </span>
-                      <span
-                        className="inline-flex items-center gap-1"
-                        style={{ color: "var(--text-muted)" }}
-                      >
-                        <Calendar className="h-3 w-3" aria-hidden="true" />
-                        {formatDate(item.publishedAt)}
-                      </span>
-                    </div>
+                {filteredNews.map((item) => {
+                  const accent = CATEGORY_COLORS[item.category];
+                  const excerptText = (item.excerpt || item.summary || "").trim();
+                  const hasMoreText =
+                    excerptText.length > (item.summary || "").trim().length + 25;
+                  const isExpanded =
+                    hasMoreText && (expandedIds[item.id] ?? expandedByDefault);
+                  const paragraphs = isExpanded
+                    ? excerptText
+                        .split(/\n{2,}/)
+                        .map((p) => p.trim())
+                        .filter(Boolean)
+                    : [];
+                  const dateLabel = formatDate(item.publishedAt);
+                  const showOriginalWarning =
+                    item.originalLanguage !== locale && item.translated === false;
 
-                    <h2 className="text-base font-extrabold leading-snug">
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:underline"
-                      >
-                        {item.title}
-                      </a>
-                    </h2>
-
-                    {item.summary && (
-                      <p
-                        className={`text-sm ${
-                          easyRead ? "leading-7" : "leading-relaxed"
-                        }`}
-                        style={{ color: "var(--text-secondary)" }}
-                      >
-                        {item.summary}
-                      </p>
-                    )}
-
-                    <div
-                      className="pt-2 border-t flex items-center justify-between gap-2"
-                      style={{ borderColor: "var(--border-subtle)" }}
+                  return (
+                    <li
+                      key={item.id}
+                      className={`rounded-2xl p-4 space-y-2.5 ${
+                        easyRead ? "space-y-3" : ""
+                      }`}
+                      style={{
+                        backgroundColor: "var(--bg-surface)",
+                        border: "1px solid var(--border-subtle)",
+                      }}
                     >
-                      <span
-                        className="rounded-md px-2 py-0.5 text-[10px] font-mono font-semibold"
-                        style={{
-                          backgroundColor: "var(--bg-primary)",
-                          border: "1px solid var(--border-subtle)",
-                          color: "var(--text-muted)",
-                        }}
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className="rounded-full px-2.5 py-0.5 font-bold"
+                            style={{
+                              backgroundColor: `color-mix(in oklch, ${accent} 16%, transparent)`,
+                              color: accent,
+                            }}
+                          >
+                            {item.source}
+                          </span>
+                          <span
+                            className="font-bold uppercase text-[10px]"
+                            style={{ color: accent }}
+                          >
+                            {item.category === "qa"
+                              ? t.filterQa
+                              : item.category === "ux"
+                              ? t.filterUx
+                              : t.filterTech}
+                          </span>
+                        </div>
+                        {dateLabel && (
+                          <span
+                            className="inline-flex items-center gap-1"
+                            style={{ color: "var(--text-muted)" }}
+                          >
+                            <Calendar className="h-3 w-3" aria-hidden="true" />
+                            {dateLabel}
+                          </span>
+                        )}
+                      </div>
+
+                      <h2 className="text-base font-extrabold leading-snug">
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:underline"
+                        >
+                          {item.title}
+                          <span className="sr-only"> {t.opensNewTab}</span>
+                        </a>
+                      </h2>
+
+                      {isExpanded ? (
+                        <div
+                          className={`space-y-2.5 text-sm ${
+                            easyRead ? "leading-7" : "leading-relaxed"
+                          }`}
+                          style={{ color: "var(--text-secondary)" }}
+                        >
+                          {paragraphs.map((para, idx) => (
+                            <p key={idx}>{para}</p>
+                          ))}
+                        </div>
+                      ) : (
+                        item.summary && (
+                          <p
+                            className={`text-sm ${
+                              easyRead ? "leading-7" : "leading-relaxed"
+                            }`}
+                            style={{ color: "var(--text-secondary)" }}
+                          >
+                            {item.summary}
+                          </p>
+                        )
+                      )}
+
+                      {hasMoreText && (
+                        <button
+                          type="button"
+                          onClick={() => toggleExpanded(item.id)}
+                          aria-expanded={isExpanded}
+                          className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer"
+                          style={{
+                            backgroundColor: "var(--bg-primary)",
+                            border: "1px solid var(--border-subtle)",
+                            color: "var(--accent-emerald)",
+                          }}
+                        >
+                          {isExpanded ? (
+                            <>
+                              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                              {t.readLessNews}
+                            </>
+                          ) : (
+                            <>
+                              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                              {t.readMoreNews}
+                            </>
+                          )}
+                        </button>
+                      )}
+
+                      <div
+                        className="pt-2 border-t flex flex-wrap items-center justify-between gap-2"
+                        style={{ borderColor: "var(--border-subtle)" }}
                       >
-                        Original:{" "}
-                        {ORIGINAL_LANG_NAMES[locale][item.originalLanguage ?? "en"]}
-                      </span>
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold hover:underline"
-                        style={{ color: "var(--accent-emerald)" }}
-                      >
-                        {t.readSource}
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
-                    </div>
-                  </li>
-                ))}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className="rounded-md px-2 py-0.5 text-[10px] font-mono font-semibold"
+                            style={{
+                              backgroundColor: "var(--bg-primary)",
+                              border: "1px solid var(--border-subtle)",
+                              color: "var(--text-muted)",
+                            }}
+                          >
+                            Original:{" "}
+                            {
+                              ORIGINAL_LANG_NAMES[locale][
+                                item.originalLanguage ?? "en"
+                              ]
+                            }
+                          </span>
+                          {showOriginalWarning && (
+                            <span
+                              className="rounded-md px-2 py-0.5 text-[10px] font-mono font-semibold"
+                              style={{
+                                backgroundColor:
+                                  "color-mix(in oklch, var(--accent-amber) 14%, transparent)",
+                                color: "var(--accent-amber)",
+                              }}
+                            >
+                              {t.originalOnlyBadge}
+                            </span>
+                          )}
+                        </div>
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-bold hover:underline"
+                          style={{ color: "var(--accent-emerald)" }}
+                        >
+                          {t.readSource}
+                          <span className="sr-only"> {t.opensNewTab}</span>
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      </div>
+                    </li>
+                  );
+                })}
               </ol>
             )}
 
@@ -915,6 +1166,7 @@ export function QalemNewsApp() {
                     autoComplete="off"
                     spellCheck={false}
                     placeholder={t.searchArticlesPlaceholder}
+                    aria-label={t.searchArticlesAria}
                     aria-invalid={sanitizedArticles.blocked}
                     className="w-full rounded-xl pl-10 pr-4 py-2.5 text-sm"
                     style={{
@@ -1266,6 +1518,41 @@ export function QalemNewsApp() {
                 </div>
                 <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
                   {t.focusDesc}
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setExpandedByDefault((v) => !v)}
+                aria-pressed={expandedByDefault}
+                className="rounded-2xl p-4 text-left space-y-1.5 cursor-pointer sm:col-span-2"
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  border: `1px solid ${
+                    expandedByDefault
+                      ? "var(--accent-emerald)"
+                      : "var(--border-subtle)"
+                  }`,
+                }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-extrabold">
+                    {t.expandedDefaultTitle}
+                  </span>
+                  <span
+                    className="rounded-full px-2.5 py-0.5 text-[11px] font-mono font-bold"
+                    style={{
+                      backgroundColor: expandedByDefault
+                        ? "var(--accent-emerald)"
+                        : "var(--bg-primary)",
+                      color: expandedByDefault ? "#042016" : "var(--text-muted)",
+                    }}
+                  >
+                    {expandedByDefault ? t.on : t.off}
+                  </span>
+                </div>
+                <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
+                  {t.expandedDefaultDesc}
                 </p>
               </button>
             </div>

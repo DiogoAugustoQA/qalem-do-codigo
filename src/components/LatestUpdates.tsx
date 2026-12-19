@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Smartphone,
   Download,
+  AlertCircle,
 } from "lucide-react";
 import { NewsCategory, NewsItem } from "@/lib/techNews";
 import { sanitizeNewsSearchInput } from "@/lib/inputSanitizer";
@@ -43,33 +44,50 @@ export function LatestUpdates() {
 
   const [items, setItems] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+  const [updatedAt, setUpdatedAt] = useState<string>("");
+  const [liveSources, setLiveSources] = useState<number>(0);
   const [selectedCategory, setSelectedCategory] = useState<NewsCategory | "all">("all");
   const [rawQuery, setRawQuery] = useState("");
   const [showAll, setShowAll] = useState(false);
 
-  const loadNews = async (targetLocale: Locale = locale) => {
+  const loadNews = async (targetLocale: Locale = locale, force = false) => {
     setLoading(true);
+    setHasError(false);
     try {
-      const res = await fetch(`/api/tech-news?lang=${targetLocale}`);
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.items)) {
-          setItems(data.items);
-        }
+      const url = `/api/tech-news?lang=${targetLocale}${force ? "&refresh=1" : ""}`;
+      const res = await fetch(url, { cache: force ? "no-store" : "default" });
+      if (!res.ok) {
+        setHasError(true);
+        return;
+      }
+      const data = await res.json();
+      if (Array.isArray(data.items)) {
+        setItems(data.items);
+        setUpdatedAt(typeof data.updatedAt === "string" ? data.updatedAt : "");
+        setLiveSources(typeof data.liveSources === "number" ? data.liveSources : 0);
       }
     } catch {
-      // keep existing items if network fails
+      setHasError(true);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadNews(locale);
+    loadNews(locale, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locale]);
 
   const sanitized = useMemo(() => sanitizeNewsSearchInput(rawQuery), [rawQuery]);
+
+  const categoryCounts = useMemo(() => {
+    const counts = { all: items.length, qa: 0, ux: 0, tech: 0 };
+    for (const item of items) {
+      counts[item.category] += 1;
+    }
+    return counts;
+  }, [items]);
 
   const filtered = useMemo(() => {
     if (sanitized.blocked) return [];
@@ -81,6 +99,7 @@ export function LatestUpdates() {
         !q ||
         item.title.toLowerCase().includes(q) ||
         item.summary.toLowerCase().includes(q) ||
+        (item.excerpt || "").toLowerCase().includes(q) ||
         item.source.toLowerCase().includes(q);
       return matchesCat && matchesQuery;
     });
@@ -89,11 +108,24 @@ export function LatestUpdates() {
   const visibleItems = showAll ? filtered : filtered.slice(0, 6);
 
   const formatDate = (iso: string) => {
+    if (!iso) return "";
     try {
       return new Intl.DateTimeFormat(LOCALE_META[locale].htmlLang, {
         day: "2-digit",
         month: "short",
         year: "numeric",
+      }).format(new Date(iso));
+    } catch {
+      return "";
+    }
+  };
+
+  const formatTime = (iso: string) => {
+    if (!iso) return "";
+    try {
+      return new Intl.DateTimeFormat(LOCALE_META[locale].htmlLang, {
+        hour: "2-digit",
+        minute: "2-digit",
       }).format(new Date(iso));
     } catch {
       return "";
@@ -128,23 +160,33 @@ export function LatestUpdates() {
           </h2>
         </div>
 
-        <button
-          type="button"
-          onClick={() => loadNews(locale)}
-          disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-mono font-bold cursor-pointer self-start lg:self-auto"
-          style={{
-            backgroundColor: "var(--bg-surface)",
-            border: "1px solid var(--border-subtle)",
-            color: "var(--text-secondary)",
-          }}
-        >
-          <RefreshCw
-            className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
-            aria-hidden="true"
-          />
-          {t.refreshLabel}
-        </button>
+        <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
+          {updatedAt && (
+            <span
+              className="text-[11px] font-mono"
+              style={{ color: "var(--text-muted)" }}
+            >
+              {t.updatedStatus(formatTime(updatedAt), liveSources)}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => loadNews(locale, true)}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-mono font-bold cursor-pointer"
+            style={{
+              backgroundColor: "var(--bg-surface)",
+              border: "1px solid var(--border-subtle)",
+              color: "var(--text-secondary)",
+            }}
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+              aria-hidden="true"
+            />
+            {t.refreshLabel}
+          </button>
+        </div>
       </div>
 
       {/* Mobile-only App Download Banner: QAlém News */}
@@ -237,6 +279,7 @@ export function LatestUpdates() {
         <div className="flex flex-wrap gap-2" role="group" aria-label={t.filterGroupAria}>
           {categoryTabs.map((tab) => {
             const active = selectedCategory === tab.id;
+            const count = categoryCounts[tab.id];
             return (
               <button
                 key={tab.id}
@@ -246,7 +289,7 @@ export function LatestUpdates() {
                   setShowAll(false);
                 }}
                 aria-pressed={active}
-                className="rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer transition-colors"
+                className="rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer transition-colors inline-flex items-center gap-1.5"
                 style={{
                   backgroundColor: active
                     ? "var(--accent-emerald)"
@@ -255,12 +298,26 @@ export function LatestUpdates() {
                   border: "1px solid var(--border-subtle)",
                 }}
               >
-                {tab.label}
+                <span>{tab.label}</span>
+                {items.length > 0 && (
+                  <span
+                    className="text-[10px] font-mono opacity-80"
+                    aria-hidden="true"
+                  >
+                    ({count})
+                  </span>
+                )}
               </button>
             );
           })}
         </div>
       </div>
+
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {!loading && !sanitized.blocked && !hasError
+          ? t.resultsAnnounce(filtered.length)
+          : ""}
+      </p>
 
       {/* Prompt Injection / Unsafe Input Security Banner */}
       {sanitized.blocked && (
@@ -313,6 +370,33 @@ export function LatestUpdates() {
             />
           ))}
         </div>
+      ) : hasError && items.length === 0 ? (
+        <div
+          role="alert"
+          className="rounded-2xl p-8 text-center space-y-3"
+          style={{
+            backgroundColor: "var(--bg-surface)",
+            border: "1px solid var(--border-subtle)",
+          }}
+        >
+          <AlertCircle
+            className="h-6 w-6 mx-auto"
+            style={{ color: "var(--accent-coral)" }}
+            aria-hidden="true"
+          />
+          <p className="font-bold text-sm">{t.errorState}</p>
+          <button
+            type="button"
+            onClick={() => loadNews(locale, true)}
+            className="rounded-xl px-4 py-2 text-xs font-extrabold cursor-pointer"
+            style={{
+              backgroundColor: "var(--accent-emerald)",
+              color: "#042016",
+            }}
+          >
+            {t.retry}
+          </button>
+        </div>
       ) : !sanitized.blocked && visibleItems.length === 0 ? (
         <div
           className="rounded-2xl p-8 text-center space-y-2"
@@ -339,6 +423,9 @@ export function LatestUpdates() {
           <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {visibleItems.map((item) => {
               const accent = CATEGORY_COLORS[item.category];
+              const dateLabel = formatDate(item.publishedAt);
+              const showOriginalWarning =
+                item.originalLanguage !== locale && item.translated === false;
               return (
                 <li
                   key={item.id}
@@ -359,13 +446,15 @@ export function LatestUpdates() {
                       >
                         {item.source}
                       </span>
-                      <span
-                        className="inline-flex items-center gap-1"
-                        style={{ color: "var(--text-muted)" }}
-                      >
-                        <Calendar className="h-3 w-3" aria-hidden="true" />
-                        {formatDate(item.publishedAt)}
-                      </span>
+                      {dateLabel && (
+                        <span
+                          className="inline-flex items-center gap-1"
+                          style={{ color: "var(--text-muted)" }}
+                        >
+                          <Calendar className="h-3 w-3" aria-hidden="true" />
+                          {dateLabel}
+                        </span>
+                      )}
                     </div>
 
                     <h3 className="text-base font-extrabold leading-snug">
@@ -376,6 +465,7 @@ export function LatestUpdates() {
                         className="hover:underline"
                       >
                         {item.title}
+                        <span className="sr-only"> {t.opensNewTab}</span>
                       </a>
                     </h3>
 
@@ -415,6 +505,18 @@ export function LatestUpdates() {
                         {ORIGINAL_LANG_PREFIX[locale]}:{" "}
                         {ORIGINAL_LANG_NAMES[locale][item.originalLanguage ?? "en"]}
                       </span>
+                      {showOriginalWarning && (
+                        <span
+                          className="rounded-md px-2 py-0.5 text-[10px] font-mono font-semibold"
+                          style={{
+                            backgroundColor:
+                              "color-mix(in oklch, var(--accent-amber) 14%, transparent)",
+                            color: "var(--accent-amber)",
+                          }}
+                        >
+                          {t.originalOnlyBadge}
+                        </span>
+                      )}
                     </div>
                     <a
                       href={item.url}
@@ -424,6 +526,7 @@ export function LatestUpdates() {
                       style={{ color: "var(--accent-emerald)" }}
                     >
                       {t.openLink}
+                      <span className="sr-only"> {t.opensNewTab}</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   </div>
