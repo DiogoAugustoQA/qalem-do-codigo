@@ -1,10 +1,16 @@
 import { ImageResponse } from "next/og";
-import { DEFAULT_LOCALE, Locale, isLocale } from "@/i18n/config";
+import { notFound } from "next/navigation";
+import { LOCALES, Locale, isLocale } from "@/i18n/config";
 import { getDict } from "@/i18n/dictionaries";
 
+export const dynamic = "force-static";
 export const alt = "QAlém do Código — Newsletter & Living Lab";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+export function generateStaticParams() {
+  return LOCALES.map((locale) => ({ locale }));
+}
 
 export default async function OpenGraphImage({
   params,
@@ -12,7 +18,10 @@ export default async function OpenGraphImage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale: rawLocale } = await params;
-  const locale: Locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+  if (!isLocale(rawLocale)) {
+    notFound();
+  }
+  const locale: Locale = rawLocale;
   const dict = getDict(locale);
 
   return new ImageResponse(

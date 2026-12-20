@@ -17,7 +17,10 @@ export function middleware(request: NextRequest) {
   // Canonicalize explicit /pt prefix to unprefixed default URLs
   if (pathname === `/${DEFAULT_LOCALE}` || pathname.startsWith(`/${DEFAULT_LOCALE}/`)) {
     const cleanUrl = request.nextUrl.clone();
-    cleanUrl.pathname = pathname.replace(new RegExp(`^/${DEFAULT_LOCALE}`), "") || "/";
+    const stripped = pathname.replace(new RegExp(`^/${DEFAULT_LOCALE}(?=/|$)`), "");
+    // Collapse any repeated leading slashes or backslashes to prevent open-redirect ambiguity
+    const normalizedPath = `/${stripped.replace(/^[/\\]+/, "")}`;
+    cleanUrl.pathname = normalizedPath;
     return NextResponse.redirect(cleanUrl);
   }
 

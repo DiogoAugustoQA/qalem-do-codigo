@@ -64,6 +64,39 @@ const SEED_SCORES: ScoreEntry[] = [
   },
 ];
 
+const VALID_GAME_IDS: readonly KidsGameId[] = [
+  "caca-bugs",
+  "quebra-robo",
+  "amigo-pegadinha",
+  "missao-empatia",
+];
+
+function isValidScoreEntry(entry: unknown): entry is ScoreEntry {
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) return false;
+  const e = entry as Record<string, unknown>;
+  return (
+    typeof e.id === "string" &&
+    e.id.length > 0 &&
+    e.id.length <= 64 &&
+    typeof e.player === "string" &&
+    e.player.trim().length > 0 &&
+    e.player.length <= 40 &&
+    typeof e.avatar === "string" &&
+    e.avatar.length > 0 &&
+    e.avatar.length <= 16 &&
+    typeof e.gameId === "string" &&
+    (VALID_GAME_IDS as readonly string[]).includes(e.gameId) &&
+    typeof e.gameTitle === "string" &&
+    e.gameTitle.length <= 60 &&
+    typeof e.points === "number" &&
+    Number.isFinite(e.points) &&
+    e.points >= 0 &&
+    e.points <= 1_000_000 &&
+    typeof e.date === "string" &&
+    e.date.length <= 32
+  );
+}
+
 const sortDesc = (list: ScoreEntry[]) => [...list].sort((a, b) => b.points - a.points);
 
 export function loadLeaderboard(): ScoreEntry[] {
@@ -71,8 +104,10 @@ export function loadLeaderboard(): ScoreEntry[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return sortDesc(SEED_SCORES);
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? sortDesc(parsed) : sortDesc(SEED_SCORES);
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return sortDesc(SEED_SCORES);
+    const valid = parsed.filter(isValidScoreEntry).slice(0, 40);
+    return valid.length > 0 ? sortDesc(valid) : sortDesc(SEED_SCORES);
   } catch {
     return sortDesc(SEED_SCORES);
   }

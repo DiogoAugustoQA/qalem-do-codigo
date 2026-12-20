@@ -161,15 +161,27 @@ const SUMMARY_MAX_LEN = 220;
 const EXCERPT_MAX_LEN = 1200;
 const MAX_ITEMS_PER_CATEGORY = 6;
 const MAX_TOTAL_ITEMS = 18;
+const MAX_FEED_BYTES = 1_500_000; // 1.5 MB cap per RSS/Atom feed
+const MAX_TRANSLATE_RESPONSE_BYTES = 64_000;
+const MAX_TRANSLATE_ENCODED_LEN = 1800;
+
+interface NewsPayload {
+  items: NewsItem[];
+  updatedAt: string;
+  liveSources: number;
+}
 
 const localeCache = new Map<
   Locale,
   {
     fetchedAt: number;
     expiresAt: number;
-    data: { items: NewsItem[]; updatedAt: string; liveSources: number };
+    data: NewsPayload;
   }
 >();
+
+// Coalesces concurrent requests for the same locale to prevent cache stampedes
+const inFlightFetches = new Map<Locale, Promise<NewsPayload>>();
 
 // Anti-shopping, deals, affiliate, and sponsored-content filters
 const SHOPPING_URL_PATTERNS: RegExp[] = [
@@ -204,7 +216,7 @@ const SHOPPING_TEXT_PATTERNS: RegExp[] = [
   /\b(on\s+sale|lowest\s+price|best\s+price|record[- ]low|all[- ]time\s+low|price\s+drop|price\s+cut)\b/i,
   /\b(save\s*(up\s+to\s+)?\$?\d+|\d+%\s*off|\$\d+\s*off|discount(?:ed|s)?|coupon(?:s)?|promo\s+code|clearance)\b/i,
   /\b(black\s+friday|cyber\s+monday|prime\s+day|prime\s+big\s+deal|labor\s+day\s+sale|memorial\s+day\s+sale)\b/i,
-  /\b(gift\s+guide|gift\s+ideas?|holiday\s+gifts?|best\s+gifts?|buying\s+guide|where\s+to\s+buy|best\s+[\w\s-]{1,28}\s+to\s+buy|favorite\s+[\w\s-]{1,24}\s+things|shop\s+now|limited[- ]time\s+offer)\b/i,
+  /\b(gift\s+guide|gift\s+ideas?|holiday\s+gifts?|best\s+gifts?|buying\s+guide|where\s+to\s+buy|best\s+(?:[\w-]+\s+){1,5}to\s+buy|favorite\s+(?:[\w-]+\s+){1,4}things|shop\s+now|limited[- ]time\s+offer)\b/i,
   /\b(amazon|walmart|best\s+buy|target|costco)\s+(is\s+selling|has|deal|sale|discount|offers?)\b/i,
   /\b(promo[çc][ãa]o|desconto|cupom|oferta\s+imperd[ií]vel|melhor\s+pre[çc]o|guia\s+de\s+(compras|presentes))\b/i,
 ];
@@ -244,23 +256,32 @@ export function isRelevantTechNews(input: {
   return TECH_RELEVANCE_PATTERN.test(combined);
 }
 
+function safeFromCodePoint(code: number): string {
+  if (
+    !Number.isInteger(code) ||
+    code < 0x20 ||
+    code > 0x10ffff ||
+    (code >= 0xd800 && code <= 0xdfff)
+  ) {
+    return "";
+  }
+  return String.fromCodePoint(code);
+}
+
 function decodeEntities(input: string): string {
+  // Decode &amp; LAST to prevent double-unescaping (CWE-116)
   return input
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_, num) => {
-      const code = Number(num);
-      return Number.isFinite(code) ? String.fromCharCode(code) : "";
-    })
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
-      const code = parseInt(hex, 16);
-      return Number.isFinite(code) ? String.fromCharCode(code) : "";
-    });
+    .replace(/&#(\d{1,7});/g, (_, num) => safeFromCodePoint(Number(num)))
+    .replace(/&#x([0-9a-fA-F]{1,6});/g, (_, hex) =>
+      safeFromCodePoint(parseInt(hex, 16))
+    )
+    .replace(/&amp;/g, "&");
 }
 
 function stripHtml(input: string): string {
@@ -338,25 +359,169 @@ function extractCategories(block: string): string[] {
 }
 
 function extractAtomLink(block: string): string {
-  const altMatch = block.match(
-    /<link[^>]*rel=["']alternate["'][^>]*href=["']([^"']+)["'][^>]*\/?>/i
-  );
-  if (altMatch) return altMatch[1];
-  const altRevMatch = block.match(
-    /<link[^>]*href=["']([^"']+)["'][^>]*rel=["']alternate["'][^>]*\/?>/i
-  );
-  if (altRevMatch) return altRevMatch[1];
-  const anyMatch = block.match(/<link[^>]*href=["']([^"']+)["'][^>]*\/?>/i);
-  return anyMatch ? anyMatch[1] : "";
+  const linkTags = block.match(/<link\b[^>]{1,1000}>/gi) ?? [];
+  let fallbackHref = "";
+
+  for (const tag of linkTags) {
+    const hrefMatch = tag.match(/\bhref=["']([^"']+)["']/i);
+    if (!hrefMatch) continue;
+    const href = hrefMatch[1];
+    if (!fallbackHref) fallbackHref = href;
+    if (/\brel=["']alternate["']/i.test(tag)) {
+      return href;
+    }
+  }
+
+  return fallbackHref;
 }
 
-function isSafeHttpUrl(url: string): boolean {
+function isPrivateOrReservedHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
+
+  if (
+    !host ||
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal")
+  ) {
+    return true;
+  }
+
+  // IPv4 literal check (loopback, private, link-local, CGNAT, 0.0.0.0/8)
+  const ipv4Match = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ipv4Match) {
+    const [a, b] = [Number(ipv4Match[1]), Number(ipv4Match[2])];
+    if (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 100 && b >= 64 && b <= 127)
+    ) {
+      return true;
+    }
+  }
+
+  // IPv6 loopback, unspecified, ULA (fc00::/7), link-local (fe80::/10), IPv4-mapped
+  if (host.includes(":")) {
+    if (
+      host === "::" ||
+      host === "::1" ||
+      host.startsWith("fc") ||
+      host.startsWith("fd") ||
+      host.startsWith("fe8") ||
+      host.startsWith("fe9") ||
+      host.startsWith("fea") ||
+      host.startsWith("feb") ||
+      host.startsWith("::ffff:")
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+export function isSafeHttpUrl(url: string): boolean {
   try {
     const parsed = new URL(url);
-    return parsed.protocol === "https:" || parsed.protocol === "http:";
+    if (parsed.protocol !== "https:") return false;
+    if (parsed.username || parsed.password) return false;
+    if (isPrivateOrReservedHost(parsed.hostname)) return false;
+    return true;
   } catch {
     return false;
   }
+}
+
+const MAX_REDIRECTS = 3;
+
+async function fetchFeedSafely(
+  initialUrl: string,
+  options?: { forceRefresh?: boolean }
+): Promise<Response> {
+  let currentUrl = initialUrl;
+
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    if (!isSafeHttpUrl(currentUrl)) {
+      throw new Error("Blocked unsafe feed URL");
+    }
+
+    const response = await fetch(currentUrl, {
+      ...(options?.forceRefresh
+        ? { cache: "no-store" as const }
+        : { next: { revalidate: 7200 } }),
+      redirect: "manual",
+      headers: {
+        "User-Agent": "QAlemDoCodigo-NewsReader/1.0 (+https://qalemdocodigo.dev)",
+        Accept:
+          "application/rss+xml, application/atom+xml, application/xml, text/xml",
+      },
+      signal: AbortSignal.timeout(6000),
+    });
+
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get("location");
+      if (!location || hop === MAX_REDIRECTS) {
+        throw new Error("Invalid or excessive redirects");
+      }
+      currentUrl = new URL(location, currentUrl).toString();
+      continue;
+    }
+
+    return response;
+  }
+
+  throw new Error("Too many redirects");
+}
+
+async function readResponseTextWithLimit(
+  response: Response,
+  maxBytes: number
+): Promise<string> {
+  const contentLength = response.headers.get("content-length");
+  if (contentLength && Number(contentLength) > maxBytes) {
+    throw new Error("Response exceeds maximum allowed size");
+  }
+
+  if (!response.body) {
+    const text = await response.text();
+    if (Buffer.byteLength(text, "utf8") > maxBytes) {
+      throw new Error("Response exceeds maximum allowed size");
+    }
+    return text;
+  }
+
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        throw new Error("Response exceeds maximum allowed size");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const merged = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder("utf-8").decode(merged);
 }
 
 function parseSafeIsoDate(rawDate: string): string {
@@ -529,15 +694,29 @@ async function translateSnippet(
 ): Promise<{ text: string; ok: boolean }> {
   if (!text || sourceLang === targetLang) return { text, ok: true };
   const tl = targetLang === "pt" ? "pt-BR" : targetLang;
+
+  // Keep GET query URI safely below server URI limits
+  let candidate = text.trim();
+  let encoded = encodeURIComponent(candidate);
+  if (encoded.length > MAX_TRANSLATE_ENCODED_LEN) {
+    candidate = truncateAtWordBoundary(candidate, 900);
+    encoded = encodeURIComponent(candidate);
+    if (encoded.length > MAX_TRANSLATE_ENCODED_LEN) {
+      return { text, ok: false };
+    }
+  }
+
   try {
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang}&tl=${tl}&dt=t&q=${encodeURIComponent(
-      text
-    )}`;
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang}&tl=${tl}&dt=t&q=${encoded}`;
     const res = await fetch(url, {
       signal: AbortSignal.timeout(4000),
     });
     if (!res.ok) return { text, ok: false };
-    const data = await res.json();
+    const rawBody = await readResponseTextWithLimit(
+      res,
+      MAX_TRANSLATE_RESPONSE_BYTES
+    );
+    const data = JSON.parse(rawBody);
     if (Array.isArray(data) && Array.isArray(data[0])) {
       const joined = data[0]
         .map((seg: unknown) =>
@@ -606,16 +785,12 @@ async function translateItems(
 
 export async function fetchGlobalTechNews(
   targetLocale: Locale = "en",
-  options?: { forceRefresh?: boolean }
-): Promise<{
-  items: NewsItem[];
-  updatedAt: string;
-  liveSources: number;
-}> {
+  options?: { forceRefresh?: boolean; bypassCooldown?: boolean }
+): Promise<NewsPayload> {
   const now = Date.now();
   const cached = localeCache.get(targetLocale);
 
-  if (cached) {
+  if (cached && !options?.bypassCooldown) {
     const withinTtl = cached.expiresAt > now;
     const withinCooldown = now - cached.fetchedAt < REFRESH_COOLDOWN_MS;
     if (withinTtl && (!options?.forceRefresh || withinCooldown)) {
@@ -623,51 +798,56 @@ export async function fetchGlobalTechNews(
     }
   }
 
-  const results = await Promise.allSettled(
-    NEWS_FEEDS.map(async (feed) => {
-      const response = await fetch(feed.url, {
-        ...(options?.forceRefresh
-          ? { cache: "no-store" as const }
-          : { next: { revalidate: 7200 } }),
-        headers: {
-          "User-Agent": "QAlemDoCodigo-NewsReader/1.0 (+https://qalemdocodigo.dev)",
-          Accept:
-            "application/rss+xml, application/atom+xml, application/xml, text/xml",
-        },
-        signal: AbortSignal.timeout(6000),
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const xml = await response.text();
-      return parseFeedXml(xml, feed);
-    })
-  );
-
-  const collected: NewsItem[] = [];
-  let liveSources = 0;
-
-  for (const res of results) {
-    if (res.status === "fulfilled" && res.value.length > 0) {
-      liveSources += 1;
-      collected.push(...res.value);
-    }
+  const existingFlight = inFlightFetches.get(targetLocale);
+  if (existingFlight) {
+    return existingFlight;
   }
 
-  const baseItems =
-    collected.length === 0 ? FALLBACK_NEWS : selectBalancedNews(collected);
+  const fetchPromise = (async (): Promise<NewsPayload> => {
+    const results = await Promise.allSettled(
+      NEWS_FEEDS.map(async (feed) => {
+        const response = await fetchFeedSafely(feed.url, options);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const xml = await readResponseTextWithLimit(response, MAX_FEED_BYTES);
+        return parseFeedXml(xml, feed);
+      })
+    );
 
-  const localizedItems = await translateItems(baseItems, targetLocale);
+    const collected: NewsItem[] = [];
+    let liveSources = 0;
 
-  const payload = {
-    items: localizedItems,
-    updatedAt: new Date().toISOString(),
-    liveSources,
-  };
+    for (const res of results) {
+      if (res.status === "fulfilled" && res.value.length > 0) {
+        liveSources += 1;
+        collected.push(...res.value);
+      }
+    }
 
-  localeCache.set(targetLocale, {
-    fetchedAt: now,
-    expiresAt: now + CACHE_TTL_MS,
-    data: payload,
-  });
+    const baseItems =
+      collected.length === 0 ? FALLBACK_NEWS : selectBalancedNews(collected);
 
-  return payload;
+    const localizedItems = await translateItems(baseItems, targetLocale);
+
+    const payload: NewsPayload = {
+      items: localizedItems,
+      updatedAt: new Date().toISOString(),
+      liveSources,
+    };
+
+    const finishedAt = Date.now();
+    localeCache.set(targetLocale, {
+      fetchedAt: finishedAt,
+      expiresAt: finishedAt + CACHE_TTL_MS,
+      data: payload,
+    });
+
+    return payload;
+  })();
+
+  inFlightFetches.set(targetLocale, fetchPromise);
+  try {
+    return await fetchPromise;
+  } finally {
+    inFlightFetches.delete(targetLocale);
+  }
 }

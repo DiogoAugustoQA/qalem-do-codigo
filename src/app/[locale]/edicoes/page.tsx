@@ -98,7 +98,8 @@ function EdicoesContent() {
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => setQuery(e.target.value.slice(0, 120))}
+            maxLength={120}
             placeholder={t.searchPlaceholder}
             aria-label={t.searchAria}
             className="w-full rounded-xl pl-10 pr-4 py-2.5 text-sm"

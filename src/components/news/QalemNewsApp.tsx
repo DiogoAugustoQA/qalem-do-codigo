@@ -44,6 +44,33 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 const NEWS_PREFS_KEY = "qalem_news_app_prefs_v1";
+const VALID_NEWS_THEMES: readonly NewsThemePref[] = [
+  "system",
+  "light",
+  "dark",
+  "high-contrast",
+];
+
+function isValidNewsThemePref(value: unknown): value is NewsThemePref {
+  return (
+    typeof value === "string" &&
+    (VALID_NEWS_THEMES as readonly string[]).includes(value)
+  );
+}
+
+function readStoredPrefs(): Record<string, unknown> {
+  try {
+    const raw = localStorage.getItem(NEWS_PREFS_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return {};
+}
 
 const NEWS_COPY: Record<
   Locale,
@@ -367,8 +394,8 @@ export function QalemNewsApp() {
     try {
       const savedRaw = localStorage.getItem(NEWS_PREFS_KEY);
       if (savedRaw) {
-        const saved = JSON.parse(savedRaw);
-        if (saved.themePref) setThemePref(saved.themePref);
+        const saved = readStoredPrefs();
+        if (isValidNewsThemePref(saved.themePref)) setThemePref(saved.themePref);
         if (typeof saved.easyRead === "boolean") setEasyRead(saved.easyRead);
         if (typeof saved.expandedByDefault === "boolean") {
           setExpandedByDefault(saved.expandedByDefault);
@@ -414,7 +441,7 @@ export function QalemNewsApp() {
     mq.addEventListener("change", listener);
 
     try {
-      const prev = JSON.parse(localStorage.getItem(NEWS_PREFS_KEY) || "{}");
+      const prev = readStoredPrefs();
       localStorage.setItem(
         NEWS_PREFS_KEY,
         JSON.stringify({ ...prev, themePref, easyRead, expandedByDefault })
@@ -466,7 +493,7 @@ export function QalemNewsApp() {
 
   const handleLanguageChange = (targetLocale: Locale) => {
     try {
-      const prev = JSON.parse(localStorage.getItem(NEWS_PREFS_KEY) || "{}");
+      const prev = readStoredPrefs();
       localStorage.setItem(
         NEWS_PREFS_KEY,
         JSON.stringify({ ...prev, manualLangChosen: true })

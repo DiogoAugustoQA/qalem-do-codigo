@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   isShoppingOrPromoItem,
   isRelevantTechNews,
+  isSafeHttpUrl,
   parseFeedXml,
   selectBalancedNews,
   truncateAtWordBoundary,
@@ -179,4 +180,53 @@ test("sanitizeNewsSearchInput blocks XSS and Prompt Injection", () => {
     true
   );
   assert.equal(sanitizeNewsSearchInput("Playwright WCAG").blocked, false);
+});
+
+test("isSafeHttpUrl only permits public HTTPS URLs without credentials", () => {
+  assert.equal(isSafeHttpUrl("https://testing.googleblog.com/post"), true);
+  assert.equal(isSafeHttpUrl("http://testing.googleblog.com/post"), false);
+  assert.equal(isSafeHttpUrl("javascript:alert(1)"), false);
+  assert.equal(isSafeHttpUrl("data:text/html,test"), false);
+  assert.equal(isSafeHttpUrl("not-a-url"), false);
+  // SSRF private / loopback / metadata hosts & credentials
+  assert.equal(isSafeHttpUrl("https://localhost/admin"), false);
+  assert.equal(isSafeHttpUrl("https://127.0.0.1/internal"), false);
+  assert.equal(isSafeHttpUrl("https://169.254.169.254/latest/meta-data/"), false);
+  assert.equal(isSafeHttpUrl("https://10.0.0.1/secret"), false);
+  assert.equal(isSafeHttpUrl("https://192.168.1.1/"), false);
+  assert.equal(isSafeHttpUrl("https://172.16.0.1/"), false);
+  assert.equal(isSafeHttpUrl("https://[::1]/"), false);
+  assert.equal(isSafeHttpUrl("https://[fe80::1]/"), false);
+  assert.equal(isSafeHttpUrl("https://user:pass@example.com/feed"), false);
+});
+
+test("parseFeedXml rejects insecure http links, avoids double-unescaping, and handles out-of-range entities safely", () => {
+  const feed: FeedConfig = {
+    source: "Test Feed",
+    url: "https://example.com/feed.xml",
+    category: "qa",
+    originalLanguage: "en",
+  };
+
+  const xml = `
+    <feed xmlns="http://www.w3.org/2005/Atom">
+      <entry>
+        <title>Insecure HTTP item</title>
+        <link rel="alternate" href="http://example.com/insecure" />
+        <summary>Should be rejected.</summary>
+      </entry>
+      <entry>
+        <title>Valid HTTPS item &#9999999; &#xD800; &#x1F680; &amp;lt;b&amp;gt;safe&amp;lt;/b&amp;gt;</title>
+        <link rel="alternate" href="https://example.com/secure" />
+        <summary>Safe software testing article.</summary>
+      </entry>
+    </feed>
+  `;
+
+  const parsed = parseFeedXml(xml, feed);
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0].url, "https://example.com/secure");
+  assert.ok(parsed[0].title.includes("🚀"));
+  // &amp;lt; must decode once to &lt;, NOT to raw < (CWE-116)
+  assert.ok(parsed[0].title.includes("&lt;b&gt;safe&lt;/b&gt;"));
 });

@@ -19,6 +19,16 @@ interface CognitiveState {
 const CognitiveContext = createContext<CognitiveState | undefined>(undefined);
 
 const STORAGE_KEY = "qalem_cognitive_prefs_v1";
+const VALID_THEMES: readonly ThemeMode[] = ["dark", "light", "high-contrast"];
+const VALID_FONT_SCALES: readonly FontScale[] = [1, 1.125, 1.25];
+
+function isValidTheme(value: unknown): value is ThemeMode {
+  return typeof value === "string" && (VALID_THEMES as readonly string[]).includes(value);
+}
+
+function isValidFontScale(value: unknown): value is FontScale {
+  return typeof value === "number" && (VALID_FONT_SCALES as readonly number[]).includes(value);
+}
 
 export function CognitiveProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>("dark");
@@ -31,10 +41,13 @@ export function CognitiveProvider({ children }: { children: React.ReactNode }) {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.theme) setThemeState(parsed.theme);
-        if (parsed.fontScale) setFontScaleState(parsed.fontScale);
-        if (typeof parsed.focusMode === "boolean") setFocusMode(parsed.focusMode);
+        const parsed: unknown = JSON.parse(saved);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          const obj = parsed as Record<string, unknown>;
+          if (isValidTheme(obj.theme)) setThemeState(obj.theme);
+          if (isValidFontScale(obj.fontScale)) setFontScaleState(obj.fontScale);
+          if (typeof obj.focusMode === "boolean") setFocusMode(obj.focusMode);
+        }
       }
     } catch {
       // ignore storage errors

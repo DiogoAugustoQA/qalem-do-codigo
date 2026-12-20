@@ -1,6 +1,11 @@
 /**
- * Utilitário de sanitização e detecção de padrões de Prompt Injection / XSS
- * para campos de busca digitados pelo usuário.
+ * Utilitário client-side de sanitização e feedback educacional ("QA Guard")
+ * para campos de busca local em memória.
+ *
+ * NOTA DE SEGURANÇA: Listas de bloqueio (blacklists) por regex são apenas uma
+ * camada auxiliar de UX/defesa em profundidade para buscas locais — nunca devem
+ * ser usadas como controle primário para renderização de HTML não confiável ou
+ * como única barreira em integrações futuras com LLMs.
  */
 
 export interface SanitizeResult {
