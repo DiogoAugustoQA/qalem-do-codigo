@@ -167,6 +167,30 @@ test("isRelevantTechNews accepts QA/UX/Tech and rejects unrelated topics", () =>
     }),
     false
   );
+  // Portuguese tech/QA relevance & anti-shopping/entertainment checks
+  assert.equal(
+    isRelevantTechNews({
+      title: "Nova atualização do Android melhora privacidade e segurança de aplicativos",
+      summary: "Mudanças reforçam proteção de dados e acessibilidade no sistema.",
+    }),
+    true
+  );
+  assert.equal(
+    isShoppingOrPromoItem({
+      title: "Achados do dia: fone Bluetooth em promoção com cupom de desconto",
+      summary: "Veja onde comprar pelo menor preço.",
+      url: "https://canaltech.com.br/ofertas/fone-bluetooth-promocao/",
+    }),
+    true
+  );
+  assert.equal(
+    isShoppingOrPromoItem({
+      title: "Nova temporada da série estreia na Netflix nesta sexta",
+      summary: "Confira o trailer e os novos episódios.",
+      url: "https://olhardigital.com.br/cinema/serie-netflix/",
+    }),
+    true
+  );
 });
 
 test("sanitizeNewsSearchInput blocks XSS and Prompt Injection", () => {

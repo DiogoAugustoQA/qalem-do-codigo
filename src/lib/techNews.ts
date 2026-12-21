@@ -97,6 +97,27 @@ export const NEWS_FEEDS: FeedConfig[] = [
     originalLanguage: "en",
     requireRelevance: true,
   },
+  {
+    source: "Canaltech",
+    url: "https://canaltech.com.br/rss/",
+    category: "tech",
+    originalLanguage: "pt",
+    requireRelevance: true,
+  },
+  {
+    source: "Tecnoblog",
+    url: "https://tecnoblog.net/feed/",
+    category: "tech",
+    originalLanguage: "pt",
+    requireRelevance: true,
+  },
+  {
+    source: "Olhar Digital",
+    url: "https://olhardigital.com.br/feed/",
+    category: "tech",
+    originalLanguage: "pt",
+    requireRelevance: true,
+  },
 ];
 
 const FALLBACK_NEWS: NewsItem[] = [
@@ -197,6 +218,15 @@ const SHOPPING_URL_PATTERNS: RegExp[] = [
   /\/sponsored\b/i,
   /\/affiliate\b/i,
   /\/entertainment\b/i,
+  /\/ofertas?\b/i,
+  /\/achados?\b/i,
+  /\/promo[cç][oõ]es\b/i,
+  /\/cupons?\b/i,
+  /\/compras?\b/i,
+  /\/entretenimento\b/i,
+  /\/cinema\b/i,
+  /\/series\b/i,
+  /\/esportes?\b/i,
 ];
 
 const SHOPPING_CATEGORY_PATTERNS: RegExp[] = [
@@ -209,6 +239,15 @@ const SHOPPING_CATEGORY_PATTERNS: RegExp[] = [
   /^affiliate$/i,
   /^dealmaster$/i,
   /^verge\s+deals$/i,
+  /^ofertas?$/i,
+  /^achados?$/i,
+  /^promo[çc][õo]es?$/i,
+  /^cupons?$/i,
+  /^compras?$/i,
+  /^entretenimento$/i,
+  /^cinema$/i,
+  /^s[ée]ries$/i,
+  /^esportes?$/i,
 ];
 
 const SHOPPING_TEXT_PATTERNS: RegExp[] = [
@@ -218,12 +257,13 @@ const SHOPPING_TEXT_PATTERNS: RegExp[] = [
   /\b(black\s+friday|cyber\s+monday|prime\s+day|prime\s+big\s+deal|labor\s+day\s+sale|memorial\s+day\s+sale)\b/i,
   /\b(gift\s+guide|gift\s+ideas?|holiday\s+gifts?|best\s+gifts?|buying\s+guide|where\s+to\s+buy|best\s+(?:[\w-]+\s+){1,5}to\s+buy|favorite\s+(?:[\w-]+\s+){1,4}things|shop\s+now|limited[- ]time\s+offer)\b/i,
   /\b(amazon|walmart|best\s+buy|target|costco)\s+(is\s+selling|has|deal|sale|discount|offers?)\b/i,
-  /\b(promo[çc][ãa]o|desconto|cupom|oferta\s+imperd[ií]vel|melhor\s+pre[çc]o|guia\s+de\s+(compras|presentes))\b/i,
+  /\b(promo[çc][ãa]o|promo[çc][õo]es|desconto|descontos|cupom|cupons|oferta(?:s)?|achados|melhor\s+pre[çc]o|menor\s+pre[çc]o|pre[çc]o\s+baixo|onde\s+comprar|vale\s+a\s+pena\s+comprar|em\s+promo[çc][ãa]o|custa\s+menos|cashback|frete\s+gr[áa]tis|guia\s+de\s+(compras|presentes))\b/i,
+  /\b(netflix|disney\+|prime\s+video|globoplay|hbo\s+max|paramount\+|filme|filmes|s[ée]rie|s[ée]ries|novela|trailer|temporada|epis[óo]dio|bilheteria|cinema|bbb|big\s+brother|futebol|campeonato|hor[óo]scopo|fofoca|celebridade|famosos|reality\s+show|oscar|grammy)\b/i,
 ];
 
-// Relevance allowlist for generalist tech feeds
+// Relevance allowlist for generalist tech feeds (EN + PT)
 const TECH_RELEVANCE_PATTERN =
-  /\b(software|qa|quality|test(?:ing|s|er)?|automation|playwright|cypress|selenium|bug(?:s)?|ai|artificial\s+intelligence|llm|gpt|claude|gemini|model(?:s)?|agent(?:s|ic)?|machine\s+learning|code|coding|developer(?:s)?|engineering|engineer(?:s)?|architecture|devops|ci\/cd|cloud|api(?:s)?|open[- ]source|github|git|linux|security|cybersecurity|vulnerability|privacy|accessibility|a11y|wcag|ux|ui|usability|design\s+system|frontend|backend|browser|chrome|firefox|safari|web|css|html|javascript|typescript|python|rust|database|performance|observability|data|startup|regulation|ethics|copyright|copyrighted|antitrust|google|microsoft|apple|meta|openai|anthropic|nvidia|amazon\s+web\s+services|aws|vercel|cloudflare)\b/i;
+  /\b(software|qa|quality|qualidade|test(?:ing|s|er|e|es)?|automation|automa[çc][ãa]o|playwright|cypress|selenium|bug(?:s)?|ai|ia|artificial\s+intelligence|intelig[êe]ncia\s+artificial|llm|gpt|chatgpt|claude|gemini|copilot|model(?:s|os?)?|agent(?:s|ic|es?)?|machine\s+learning|code|c[óo]digo|coding|developer(?:s)?|desenvolvimento|programa[çc][ãa]o|engineering|engenharia|engineer(?:s)?|architecture|arquitetura|devops|ci\/cd|cloud|nuvem|api(?:s)?|open[- ]source|github|git|linux|security|seguran[çc]a|cybersecurity|ciberseguran[çc]a|vulnerability|vulnerabilidade|privacy|privacidade|lgpd|gdpr|golpe|fraude|phishing|accessibility|acessibilidade|a11y|wcag|ux|ui|usability|usabilidade|design\s+system|frontend|backend|browser|navegador|chrome|firefox|safari|web|css|html|javascript|typescript|python|rust|database|performance|observability|data|dados|startup|regulation|regula[çc][ãa]o|ethics|[ée]tica|copyright|copyrighted|antitrust|google|microsoft|apple|meta|openai|anthropic|nvidia|amazon\s+web\s+services|aws|vercel|cloudflare|android|ios|windows|aplicativo|sistema|sistemas|tecnologia|algoritmo|chip|processador|servidor|whatsapp|pix)\b/i;
 
 export function isShoppingOrPromoItem(input: {
   title: string;
