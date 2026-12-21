@@ -210,7 +210,7 @@ export interface SiteDictionary {
 export const DICTIONARIES: Record<Locale, SiteDictionary> = {
   pt: {
     meta: {
-      title: "QAlém do Código — Laboratório Vivo de Qualidade Humana & QAlém Kids",
+      title: "QAlém do Código",
       description:
         "Newsletter e plataforma interativa de Diogo Augusto: unindo tecnologia, pessoas e propósitos. Explore edições, Calculadora NASA-TLX, simuladores de empatia e jogos educativos de QA para crianças.",
       ogTitle: "QAlém do Código — Laboratório Vivo de Qualidade Humana & QAlém Kids",
@@ -452,7 +452,7 @@ export const DICTIONARIES: Record<Locale, SiteDictionary> = {
 
   en: {
     meta: {
-      title: "QAlém do Código — Living Lab of Human Quality & QAlém Kids",
+      title: "QAlém do Código",
       description:
         "Newsletter and interactive platform by Diogo Augusto: connecting technology, people, and purpose. Explore editions, NASA-TLX Calculator, empathy simulators, and QA learning games for kids.",
       ogTitle: "QAlém do Código — Living Lab of Human Quality & QAlém Kids",
@@ -694,7 +694,7 @@ export const DICTIONARIES: Record<Locale, SiteDictionary> = {
 
   es: {
     meta: {
-      title: "QAlém do Código — Laboratorio Vivo de Calidad Humana & QAlém Kids",
+      title: "QAlém do Código",
       description:
         "Newsletter y plataforma interactiva de Diogo Augusto: uniendo tecnología, personas y propósito. Explora ediciones, Calculadora NASA-TLX, simuladores de empatía y juegos educativos de QA para niños.",
       ogTitle: "QAlém do Código — Laboratorio Vivo de Calidad Humana & QAlém Kids",
