@@ -155,10 +155,7 @@ const NEWS_COPY: Record<
     expandedDefaultTitle: "Notícias mais completas por padrão",
     expandedDefaultDesc:
       "Mostra automaticamente mais parágrafos de cada notícia na lista, sem precisar clicar em \"Ler mais\".",
-    updatedStatus: (time, sources) =>
-      sources > 0
-        ? `Atualizado às ${time} · ${sources} fontes ativas`
-        : `Atualizado às ${time}`,
+    updatedStatus: (time) => `Atualizado às ${time}`,
     errorNews: "Não foi possível carregar as notícias agora.",
     retry: "Tentar novamente",
     opensNewTab: "(abre em nova aba)",
@@ -224,10 +221,7 @@ const NEWS_COPY: Record<
     expandedDefaultTitle: "Longer news excerpts by default",
     expandedDefaultDesc:
       "Automatically displays more paragraphs from each story in the feed without clicking \"Read more\".",
-    updatedStatus: (time, sources) =>
-      sources > 0
-        ? `Updated at ${time} · ${sources} active sources`
-        : `Updated at ${time}`,
+    updatedStatus: (time) => `Updated at ${time}`,
     errorNews: "Could not load news feeds right now.",
     retry: "Try again",
     opensNewTab: "(opens in a new tab)",
@@ -292,10 +286,7 @@ const NEWS_COPY: Record<
     expandedDefaultTitle: "Noticias más completas por defecto",
     expandedDefaultDesc:
       "Muestra automáticamente más párrafos de cada noticia en la lista sin tener que pulsar \"Leer más\".",
-    updatedStatus: (time, sources) =>
-      sources > 0
-        ? `Actualizado a las ${time} · ${sources} fuentes activas`
-        : `Actualizado a las ${time}`,
+    updatedStatus: (time) => `Actualizado a las ${time}`,
     errorNews: "No se pudieron cargar las noticias ahora.",
     retry: "Intentar de nuevo",
     opensNewTab: "(se abre en una pestaña nueva)",

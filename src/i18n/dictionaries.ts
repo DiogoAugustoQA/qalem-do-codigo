@@ -437,10 +437,7 @@ export const DICTIONARIES: Record<Locale, SiteDictionary> = {
         "Detectamos um padrão típico de Prompt Injection na busca. Digite apenas palavras-chave simples para filtrar as notícias.",
       securityBlockedMarkup:
         "Detectamos código ou marcação HTML/script na busca. Digite apenas texto simples.",
-      updatedStatus: (time, sources) =>
-        sources > 0
-          ? `Atualizado às ${time} · ${sources} fontes ativas`
-          : `Atualizado às ${time}`,
+      updatedStatus: (time) => `Atualizado às ${time}`,
       errorState: "Não foi possível carregar as notícias agora.",
       retry: "Tentar novamente",
       opensNewTab: "(abre em nova aba)",
@@ -679,10 +676,7 @@ export const DICTIONARIES: Record<Locale, SiteDictionary> = {
         "We detected a Prompt Injection pattern in your search. Please enter plain keywords only to filter news.",
       securityBlockedMarkup:
         "We detected HTML or script markup in your search. Please enter plain text only.",
-      updatedStatus: (time, sources) =>
-        sources > 0
-          ? `Updated at ${time} · ${sources} active sources`
-          : `Updated at ${time}`,
+      updatedStatus: (time) => `Updated at ${time}`,
       errorState: "Could not load news feeds right now.",
       retry: "Try again",
       opensNewTab: "(opens in a new tab)",
@@ -922,10 +916,7 @@ export const DICTIONARIES: Record<Locale, SiteDictionary> = {
         "Detectamos un patrón de Prompt Injection en la búsqueda. Escribe solo palabras clave simples para filtrar las noticias.",
       securityBlockedMarkup:
         "Detectamos código o marcado HTML/script en la búsqueda. Escribe solo texto plano.",
-      updatedStatus: (time, sources) =>
-        sources > 0
-          ? `Actualizado a las ${time} · ${sources} fuentes activas`
-          : `Actualizado a las ${time}`,
+      updatedStatus: (time) => `Actualizado a las ${time}`,
       errorState: "No se pudieron cargar las noticias ahora.",
       retry: "Intentar de nuevo",
       opensNewTab: "(se abre en una pestaña nueva)",
