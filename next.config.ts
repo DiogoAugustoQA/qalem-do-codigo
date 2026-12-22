@@ -4,11 +4,11 @@ const isProd = process.env.NODE_ENV === "production";
 
 const cspDirectives = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://cloud.umami.is${isProd ? "" : " 'unsafe-eval'"}`,
+  `script-src 'self' 'unsafe-inline' https://cloud.umami.is https://*.umami.is${isProd ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self' https://cloud.umami.is https://api-gateway.umami.dev",
+  "connect-src 'self' https://*.umami.is https://*.umami.dev",
   "manifest-src 'self'",
   "worker-src 'self' blob:",
   "object-src 'none'",

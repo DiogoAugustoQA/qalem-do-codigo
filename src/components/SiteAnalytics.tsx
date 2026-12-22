@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { track } from "@vercel/analytics";
 
@@ -15,10 +14,6 @@ declare global {
     };
   }
 }
-
-const UMAMI_WEBSITE_ID = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
-const UMAMI_SCRIPT_URL =
-  process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL || "https://cloud.umami.is/script.js";
 
 function sanitizeLabel(raw: string | null | undefined, maxLen = 80): string {
   if (!raw) return "";
@@ -76,16 +71,5 @@ export function SiteAnalytics() {
     return () => document.removeEventListener("click", handleClick);
   }, []);
 
-  return (
-    <>
-      <Analytics />
-      {UMAMI_WEBSITE_ID ? (
-        <Script
-          src={UMAMI_SCRIPT_URL}
-          data-website-id={UMAMI_WEBSITE_ID}
-          strategy="afterInteractive"
-        />
-      ) : null}
-    </>
-  );
+  return <Analytics />;
 }

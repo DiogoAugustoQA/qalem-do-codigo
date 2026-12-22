@@ -78,9 +78,21 @@ export default async function LocaleRootLayout({
   }
   const locale: Locale = rawLocale;
   const htmlLang = LOCALE_META[locale].htmlLang;
+  const umamiWebsiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
+  const umamiScriptUrl =
+    process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL || "https://cloud.umami.is/script.js";
 
   return (
     <html lang={htmlLang} data-theme="dark" suppressHydrationWarning>
+      <head>
+        {umamiWebsiteId ? (
+          <script
+            defer
+            src={umamiScriptUrl}
+            data-website-id={umamiWebsiteId}
+          />
+        ) : null}
+      </head>
       <body className="min-h-screen flex flex-col antialiased">
         <LocaleProvider locale={locale}>
           <CognitiveProvider>
