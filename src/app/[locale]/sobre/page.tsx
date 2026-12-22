@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ExternalLink,
@@ -7,7 +8,6 @@ import {
   Briefcase,
   ArrowRight,
   GraduationCap,
-  Award,
   Sparkles,
 } from "lucide-react";
 import { EDITIONS, NEWSLETTER_URL } from "@/data/editions";
@@ -48,11 +48,20 @@ export default async function SobrePage({
       {/* Header / Identity */}
       <header className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
         <div
-          aria-hidden="true"
-          className="h-24 w-24 shrink-0 rounded-3xl flex items-center justify-center text-3xl font-extrabold"
-          style={{ backgroundColor: "var(--accent-emerald)", color: "#042016" }}
+          className="relative h-28 w-28 sm:h-32 sm:w-32 shrink-0 overflow-hidden rounded-3xl shadow-lg"
+          style={{
+            border: "2px solid color-mix(in oklch, var(--accent-emerald) 60%, transparent)",
+            backgroundColor: "var(--bg-surface)",
+          }}
         >
-          {about.initials}
+          <Image
+            src="/images/diogo-augusto.jpg"
+            alt={about.name}
+            fill
+            sizes="128px"
+            priority
+            className="object-cover object-top"
+          />
         </div>
         <div className="space-y-2">
           <p className="text-xs font-mono font-bold uppercase" style={{ color: "var(--accent-emerald)" }}>
@@ -134,27 +143,27 @@ export default async function SobrePage({
           <Briefcase className="h-5 w-5" style={{ color: "var(--accent-emerald)" }} aria-hidden="true" />
           {t.careerTitle}
         </h2>
-        <ol className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-4">
           {about.career.map((item) => (
-            <li
+            <article
               key={`${item.period}-${item.role}`}
-              className="rounded-2xl p-5 space-y-1.5"
+              className="rounded-2xl p-6 space-y-2"
               style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}
             >
               <p className="text-xs font-mono font-bold" style={{ color: "var(--accent-emerald)" }}>
                 {item.period} · {item.organization}
               </p>
-              <h3 className="font-extrabold">{item.role}</h3>
+              <h3 className="text-lg font-extrabold">{item.role}</h3>
               <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
                 {item.summary}
               </p>
-            </li>
+            </article>
           ))}
-        </ol>
+        </div>
       </section>
 
-      {/* Education & Certifications */}
-      <section className="grid gap-6 md:grid-cols-2" aria-labelledby="formacao">
+      {/* Education */}
+      <section aria-labelledby="formacao">
         <div
           className="rounded-2xl p-6 space-y-4"
           style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}
@@ -163,7 +172,7 @@ export default async function SobrePage({
             <GraduationCap className="h-5 w-5" style={{ color: "var(--accent-cyan)" }} aria-hidden="true" />
             {t.educationTitle}
           </h2>
-          <ul className="space-y-3.5">
+          <ul className="grid gap-4 sm:grid-cols-3">
             {about.education.map((ed) => (
               <li key={ed.degree} className="space-y-0.5">
                 <p className="text-xs font-mono font-bold" style={{ color: "var(--accent-cyan)" }}>
@@ -175,26 +184,6 @@ export default async function SobrePage({
                     {ed.note}
                   </p>
                 )}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div
-          className="rounded-2xl p-6 space-y-4"
-          style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}
-        >
-          <h2 className="text-lg font-extrabold flex items-center gap-2">
-            <Award className="h-5 w-5" style={{ color: "var(--accent-amber)" }} aria-hidden="true" />
-            {t.certificationsTitle}
-          </h2>
-          <ul className="space-y-2.5 text-sm" style={{ color: "var(--text-secondary)" }}>
-            {about.certifications.map((cert) => (
-              <li key={cert} className="flex items-start gap-2">
-                <span style={{ color: "var(--accent-amber)" }} aria-hidden="true">
-                  •
-                </span>
-                <span>{cert}</span>
               </li>
             ))}
           </ul>

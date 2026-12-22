@@ -20,45 +20,24 @@ export const ABOUT = {
   initials: "DA",
   headline: "Analista de Qualidade de Software Sênior | QA & Criador do QAlém do Código",
   role: "Analista de Qualidade de Software Sênior",
-  company: "Datamace",
+  company: "",
   experience: "16+ anos em tecnologia, consultoria e QA",
   location: "São Bernardo do Campo, SP",
   profileUrl: "https://www.linkedin.com/in/diogo-augusto-54b91976/",
 
   bio: [
-    "Sou Analista de Qualidade de Software Sênior com mais de 16 anos de trajetória na Datamace, focado em garantir estabilidade, usabilidade e conformidade de sistemas em plataformas desktop, web e mobile. Trabalho lado a lado com equipes ágeis e multidisciplinares conectando qualidade técnica, regras de negócio e satisfação de quem usa o software.",
+    "Sou Analista de Qualidade de Software Sênior com mais de 16 anos de experiência em tecnologia, consultoria e QA, focado em garantir estabilidade, usabilidade e conformidade de sistemas em plataformas desktop, web e mobile. Trabalho lado a lado com equipes ágeis e multidisciplinares conectando qualidade técnica, regras de negócio e satisfação de quem usa o software.",
     "Antes de mergulhar em QA, fui instrutor de informática para turmas que iam de crianças a pessoas da terceira idade — e pesquisei na faculdade o uso de jogos eletrônicos na reabilitação física e motora. Essa vivência moldou meu olhar: software bom não é só o que passa na regressão, é o que respeita o ritmo, a autonomia e a mente de cada pessoa.",
     "Dessa inquietação nasceu o QAlém do Código, minha newsletter mensal no LinkedIn que une Qualidade de Software, Psicologia Cognitiva, Acessibilidade, Linguagem Simples, Ética e IA. Este site é o laboratório vivo dessa missão: acervo das edições, laboratórios interativos e o QAlém Kids.",
   ],
 
   career: [
     {
-      period: "2015 – atual",
-      role: "Analista de Qualidade de Software Sênior",
-      organization: "Datamace",
+      period: "2008 – atual",
+      role: "De Instrutor e Consultor de Sistemas a QA Sênior",
+      organization: "16+ anos em tecnologia, consultoria e qualidade de software",
       summary:
-        "Planejamento de testes, regressão, integração, validações de APIs (Postman), análise de usabilidade e UX/UI em sistemas desktop, web e mobile, além de apoio com ferramentas de IA e conformidade legal.",
-    },
-    {
-      period: "2012 – 2015",
-      role: "Analista de Qualidade de Software (Júnior e Pleno)",
-      organization: "Datamace",
-      summary:
-        "Evolução em garantia de qualidade, testes funcionais e de integração na suíte de sistemas corporativos de RH e Folha.",
-    },
-    {
-      period: "2010 – 2012",
-      role: "Consultor de Sistemas",
-      organization: "Datamace",
-      summary:
-        "Implantação, suporte, visitas técnicas e treinamento de usuários finais — contato direto com a dor real de quem opera o sistema no dia a dia.",
-    },
-    {
-      period: "2008 – 2009",
-      role: "Instrutor de Informática & Palestrante",
-      organization: "Treinasoft · Conecta Treinamentos",
-      summary:
-        "Aulas de Informática, Web Design e Lógica de Programação para públicos de crianças a idosos (com atenção especial à terceira idade), além de palestra na Semana de Engenharia da Faculdade Mauá.",
+        "Comecei em 2008 como instrutor de informática, Web Design e lógica de programação para públicos de crianças a pessoas da terceira idade — período em que também fui palestrante na Semana de Engenharia da Faculdade Mauá em 2009. A partir de 2010, atuei na implantação, suporte, visitas técnicas e treinamento de sistemas corporativos, vivenciando de perto a rotina real de quem usa o software. Desde então, evoluí até Analista de Qualidade de Software Sênior, conduzindo planejamento de testes, regressão, integração, validação de APIs (Postman), análise de usabilidade e UX/UI em plataformas desktop, web e mobile, além de apoio com ferramentas de IA e conformidade legal.",
     },
   ] as CareerItem[],
 

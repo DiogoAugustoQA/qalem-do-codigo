@@ -25,38 +25,17 @@ const ABOUT_EN: AboutData = {
   experience: "16+ years in technology, consulting, and QA",
   location: "São Bernardo do Campo, SP, Brazil",
   bio: [
-    "I am a Senior Software Quality Analyst with over 16 years at Datamace, focused on ensuring stability, usability, and compliance across desktop, web, and mobile platforms. I work side by side with agile, multidisciplinary teams connecting technical quality, business rules, and real user satisfaction.",
+    "I am a Senior Software Quality Analyst with over 16 years of experience in technology, consulting, and QA, focused on ensuring stability, usability, and compliance across desktop, web, and mobile platforms. I work side by side with agile, multidisciplinary teams connecting technical quality, business rules, and real user satisfaction.",
     "Before diving into QA, I taught computer literacy to groups ranging from children to older adults — and in college I researched using video games for physical and motor rehabilitation. That journey shaped my perspective: great software isn't just what passes regression tests, it's what respects each person's pace, autonomy, and mind.",
     "From that conviction came QAlém do Código, my monthly LinkedIn newsletter uniting Software Quality, Cognitive Psychology, Accessibility, Plain Language, Ethics, and AI. This site is the living lab of that mission: full edition archive, interactive labs, and QAlém Kids.",
   ],
   career: [
     {
-      period: "2015 – present",
-      role: "Senior Software Quality Analyst",
-      organization: "Datamace",
+      period: "2008 – present",
+      role: "From IT Instructor & Systems Consultant to Senior QA",
+      organization: "16+ years in technology, consulting, and software quality",
       summary:
-        "Test planning, regression, integration, API validation (Postman), usability and UX/UI analysis across desktop, web, and mobile systems, plus AI-assisted workflows and legal compliance.",
-    },
-    {
-      period: "2012 – 2015",
-      role: "Software Quality Analyst (Junior & Mid-level)",
-      organization: "Datamace",
-      summary:
-        "Growth in quality assurance, functional and integration testing across enterprise HR and Payroll software suites.",
-    },
-    {
-      period: "2010 – 2012",
-      role: "Systems Consultant",
-      organization: "Datamace",
-      summary:
-        "Implementation, support, technical visits, and end-user training — direct contact with the real daily pain points of people operating the software.",
-    },
-    {
-      period: "2008 – 2009",
-      role: "IT Instructor & Speaker",
-      organization: "Treinasoft · Conecta Treinamentos",
-      summary:
-        "Classes in Computing, Web Design, and Programming Logic for audiences from kids to seniors (with special focus on older adults), plus a talk at Mauá Engineering Week.",
+        "I started in 2008 teaching Computing, Web Design, and Programming Logic to audiences ranging from kids to older adults — and was a speaker at Mauá Engineering Week in 2009. From 2010 onward, I worked in implementation, support, technical visits, and end-user training for enterprise systems, experiencing users' real daily pain points firsthand. Since then, I grew into a Senior Software Quality Analyst, leading test planning, regression, integration, API validation (Postman), usability and UX/UI analysis across desktop, web, and mobile platforms, alongside AI-assisted workflows and legal compliance.",
     },
   ],
   education: [
@@ -120,38 +99,17 @@ const ABOUT_ES: AboutData = {
   experience: "16+ años en tecnología, consultoría y QA",
   location: "São Bernardo do Campo, SP, Brasil",
   bio: [
-    "Soy Analista de Calidad de Software Senior con más de 16 años de trayectoria en Datamace, enfocado en garantizar estabilidad, usabilidad y cumplimiento de sistemas en plataformas desktop, web y móvil. Trabajo codo a codo con equipos ágiles y multidisciplinarios conectando calidad técnica, reglas de negocio y satisfacción real de quienes usan el software.",
+    "Soy Analista de Calidad de Software Senior con más de 16 años de experiencia en tecnología, consultoría y QA, enfocado en garantizar estabilidad, usabilidad y cumplimiento de sistemas en plataformas desktop, web y móvil. Trabajo codo a codo con equipos ágiles y multidisciplinarios conectando calidad técnica, reglas de negocio y satisfacción real de quienes usan el software.",
     "Antes de sumergirme en QA, fui instructor de informática para grupos que iban desde niños hasta personas mayores — y en la universidad investigué el uso de videojuegos en la rehabilitación física y motora. Esa vivencia moldeó mi mirada: un buen software no es solo el que pasa la regresión, sino el que respeta el ritmo, la autonomía y la mente de cada persona.",
     "De esa inquietud nació QAlém do Código, mi newsletter mensual en LinkedIn que une Calidad de Software, Psicología Cognitiva, Accesibilidad, Lenguaje Claro, Ética e IA. Este sitio es el laboratorio vivo de esa misión: archivo de ediciones, laboratorios interactivos y QAlém Kids.",
   ],
   career: [
     {
-      period: "2015 – actual",
-      role: "Analista de Calidad de Software Senior",
-      organization: "Datamace",
+      period: "2008 – actual",
+      role: "De Instructor y Consultor de Sistemas a QA Senior",
+      organization: "16+ años en tecnología, consultoría y calidad de software",
       summary:
-        "Planificación de pruebas, regresión, integración, validación de APIs (Postman), análisis de usabilidad y UX/UI en sistemas desktop, web y móvil, además de apoyo con herramientas de IA y cumplimiento legal.",
-    },
-    {
-      period: "2012 – 2015",
-      role: "Analista de Calidad de Software (Junior y Semi-Senior)",
-      organization: "Datamace",
-      summary:
-        "Evolución en aseguramiento de calidad, pruebas funcionales y de integración en la suite de sistemas corporativos de RR. HH. y Nómina.",
-    },
-    {
-      period: "2010 – 2012",
-      role: "Consultor de Sistemas",
-      organization: "Datamace",
-      summary:
-        "Implantación, soporte, visitas técnicas y capacitación de usuarios finales — contacto directo con el dolor real de quien opera el sistema día a día.",
-    },
-    {
-      period: "2008 – 2009",
-      role: "Instructor de Informática y Conferencista",
-      organization: "Treinasoft · Conecta Treinamentos",
-      summary:
-        "Clases de Informática, Diseño Web y Lógica de Programación para públicos desde niños hasta adultos mayores, además de charla en la Semana de Ingeniería de la Facultad Mauá.",
+        "Comencé en 2008 como instructor de Informática, Diseño Web y Lógica de Programación para públicos desde niños hasta adultos mayores — etapa en la que también fui conferencista en la Semana de Ingeniería de la Facultad Mauá en 2009. A partir de 2010, trabajé en implantación, soporte, visitas técnicas y capacitación de usuarios finales en sistemas corporativos, conociendo de cerca el día a día real de quienes usan el software. Desde entonces, evolucioné hasta Analista de Calidad de Software Senior, liderando planificación de pruebas, regresión, integración, validación de APIs (Postman), análisis de usabilidad y UX/UI en plataformas desktop, web y móvil, además del apoyo con herramientas de IA y cumplimiento legal.",
     },
   ],
   education: [

@@ -5,9 +5,9 @@ import { useLocale } from "@/context/LocaleContext";
 import { Locale } from "@/i18n/config";
 
 const TAGLINE: Record<Locale, string> = {
-  pt: "Tecnologia • Pessoas • Propósito",
-  en: "Technology • People • Purpose",
-  es: "Tecnología • Personas • Propósito",
+  pt: "Tecnologia com propósito",
+  en: "Technology with purpose",
+  es: "Tecnología con propósito",
 };
 
 export function BrandLogo({ size = 36 }: { size?: number }) {

@@ -10,6 +10,7 @@
     "test": "node --test src/lib/__tests__/*.test.ts"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "lucide-react": "^0.511.0",
     "next": "^15.5.29",
     "react": "^19.3.1",

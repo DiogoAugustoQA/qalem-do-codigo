@@ -337,32 +337,11 @@ export function AudienceMap() {
             </ul>
           </div>
 
-          {/* Reader Roles */}
+          {/* Privacy Note */}
           <div
-            className="pt-4 border-t space-y-3"
+            className="pt-4 border-t"
             style={{ borderColor: "var(--border-subtle)" }}
           >
-            <h3 className="text-xs font-mono uppercase tracking-wider font-bold" style={{ color: "var(--text-muted)" }}>
-              {t.rolesTitle}
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {AUDIENCE_DATA.roles.map((role) => (
-                <span
-                  key={role.id}
-                  className="rounded-xl px-3 py-1.5 text-xs font-semibold"
-                  style={{
-                    backgroundColor: "var(--bg-primary)",
-                    border: "1px solid var(--border-subtle)",
-                    color: "var(--text-secondary)",
-                  }}
-                >
-                  {pickText(role.label, locale)}{" "}
-                  <strong style={{ color: "var(--accent-emerald)" }}>
-                    {role.share}%
-                  </strong>
-                </span>
-              ))}
-            </div>
             <p
               className="text-[11px] flex items-center gap-1.5"
               style={{ color: "var(--text-muted)" }}

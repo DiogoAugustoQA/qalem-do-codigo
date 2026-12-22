@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -445,11 +446,19 @@ export default function HomePage() {
           style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}
         >
           <div
-            aria-hidden="true"
-            className="h-16 w-16 shrink-0 rounded-2xl flex items-center justify-center text-xl font-extrabold"
-            style={{ backgroundColor: "var(--accent-emerald)", color: "#042016" }}
+            className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl"
+            style={{
+              border: "2px solid color-mix(in oklch, var(--accent-emerald) 60%, transparent)",
+              backgroundColor: "var(--bg-primary)",
+            }}
           >
-            DA
+            <Image
+              src="/images/diogo-augusto.jpg"
+              alt="Diogo Augusto"
+              fill
+              sizes="64px"
+              className="object-cover object-top"
+            />
           </div>
           <div className="flex-1 space-y-1.5">
             <p className="text-xs font-mono font-bold uppercase" style={{ color: "var(--accent-emerald)" }}>

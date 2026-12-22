@@ -5,6 +5,7 @@ import { CognitiveProvider } from "@/context/CognitiveContext";
 import { LocaleProvider } from "@/context/LocaleContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { SiteAnalytics } from "@/components/SiteAnalytics";
 import {
   DEFAULT_LOCALE,
   LOCALES,
@@ -88,6 +89,7 @@ export default async function LocaleRootLayout({
               {children}
             </main>
             <Footer />
+            <SiteAnalytics />
           </CognitiveProvider>
         </LocaleProvider>
       </body>

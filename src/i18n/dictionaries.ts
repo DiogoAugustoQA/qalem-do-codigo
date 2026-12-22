@@ -210,7 +210,7 @@ export interface SiteDictionary {
 export const DICTIONARIES: Record<Locale, SiteDictionary> = {
   pt: {
     meta: {
-      title: "QAlém do Código",
+      title: "QAlém do Código — Tecnologia com propósito",
       description:
         "Newsletter e plataforma interativa de Diogo Augusto: unindo tecnologia, pessoas e propósitos. Explore edições, Calculadora NASA-TLX, simuladores de empatia e jogos educativos de QA para crianças.",
       ogTitle: "QAlém do Código — Laboratório Vivo de Qualidade Humana & QAlém Kids",
@@ -267,7 +267,7 @@ export const DICTIONARIES: Record<Locale, SiteDictionary> = {
         " para ir além dos testes automatizados — unindo tecnologia, pessoas e propósitos.",
       badge: "Zero Dark Patterns • Zero Trackers Invasivos",
       exploreTitle: "Explorar",
-      linkEditions: "Acervo de Edições (2026)",
+      linkEditions: "Acervo de Edições",
       linkLabs: "Laboratórios Interativos (NASA-TLX, Beleza Engana, Empatia)",
       linkKids: "QAlém Kids — Arcade de Mini-Detetives de QA",
       linkAbout: "Sobre Diogo Augusto",
@@ -328,7 +328,7 @@ export const DICTIONARIES: Record<Locale, SiteDictionary> = {
         "Analista de Qualidade de Software Sênior · Pós em Engenharia de QA · 16+ anos em tecnologia",
       authorTitle: "Quem escreve: Diogo Augusto",
       authorDesc:
-        "QA Sênior na Datamace e criador do QAlém do Código. Escrevo sobre o que os testes automatizados não enxergam: usabilidade, psicologia cognitiva, acessibilidade, ética e IA.",
+        "QA Sênior e criador do QAlém do Código. Escrevo sobre o que os testes automatizados não enxergam: usabilidade, psicologia cognitiva, acessibilidade, ética e IA.",
       authorCta: "Conheça a história",
       finalCtaTitle: "Acompanhe a newsletter no LinkedIn",
       finalCtaDesc:
@@ -449,7 +449,7 @@ export const DICTIONARIES: Record<Locale, SiteDictionary> = {
 
   en: {
     meta: {
-      title: "QAlém do Código",
+      title: "QAlém do Código — Technology with purpose",
       description:
         "Newsletter and interactive platform by Diogo Augusto: connecting technology, people, and purpose. Explore editions, NASA-TLX Calculator, empathy simulators, and QA learning games for kids.",
       ogTitle: "QAlém do Código — Living Lab of Human Quality & QAlém Kids",
@@ -506,7 +506,7 @@ export const DICTIONARIES: Record<Locale, SiteDictionary> = {
         " to go beyond automated tests — uniting technology, people, and purpose.",
       badge: "Zero Dark Patterns • Zero Invasive Trackers",
       exploreTitle: "Explore",
-      linkEditions: "Edition Archive (2026)",
+      linkEditions: "Edition Archive",
       linkLabs: "Interactive Labs (NASA-TLX, Looks Deceive, Empathy)",
       linkKids: "QAlém Kids — Mini QA Detectives Arcade",
       linkAbout: "About Diogo Augusto",
@@ -567,7 +567,7 @@ export const DICTIONARIES: Record<Locale, SiteDictionary> = {
         "Senior Software Quality Analyst · Postgrad in QA Engineering · 16+ years in tech",
       authorTitle: "Written by Diogo Augusto",
       authorDesc:
-        "Senior QA at Datamace and creator of QAlém do Código. I write about what automated tests can't see: usability, cognitive psychology, accessibility, ethics, and AI.",
+        "Senior QA and creator of QAlém do Código. I write about what automated tests can't see: usability, cognitive psychology, accessibility, ethics, and AI.",
       authorCta: "Read the story",
       finalCtaTitle: "Follow the newsletter on LinkedIn",
       finalCtaDesc:
@@ -688,7 +688,7 @@ export const DICTIONARIES: Record<Locale, SiteDictionary> = {
 
   es: {
     meta: {
-      title: "QAlém do Código",
+      title: "QAlém do Código — Tecnología con propósito",
       description:
         "Newsletter y plataforma interactiva de Diogo Augusto: uniendo tecnología, personas y propósito. Explora ediciones, Calculadora NASA-TLX, simuladores de empatía y juegos educativos de QA para niños.",
       ogTitle: "QAlém do Código — Laboratorio Vivo de Calidad Humana & QAlém Kids",
@@ -745,7 +745,7 @@ export const DICTIONARIES: Record<Locale, SiteDictionary> = {
         " para ir más allá de las pruebas automatizadas — uniendo tecnología, personas y propósito.",
       badge: "Cero Dark Patterns • Cero Rastreadores Invasivos",
       exploreTitle: "Explorar",
-      linkEditions: "Archivo de Ediciones (2026)",
+      linkEditions: "Archivo de Ediciones",
       linkLabs: "Laboratorios Interactivos (NASA-TLX, La Belleza Engaña, Empatía)",
       linkKids: "QAlém Kids — Arcade de Mini-Detectives de QA",
       linkAbout: "Sobre Diogo Augusto",
@@ -807,7 +807,7 @@ export const DICTIONARIES: Record<Locale, SiteDictionary> = {
         "Analista de Calidad de Software Senior · Posgrado en Ingeniería de QA · 16+ años en tecnología",
       authorTitle: "Quién escribe: Diogo Augusto",
       authorDesc:
-        "QA Senior en Datamace y creador de QAlém do Código. Escribo sobre lo que las pruebas automatizadas no ven: usabilidad, psicología cognitiva, accesibilidad, ética e IA.",
+        "QA Senior y creador de QAlém do Código. Escribo sobre lo que las pruebas automatizadas no ven: usabilidad, psicología cognitiva, accesibilidad, ética e IA.",
       authorCta: "Conoce la historia",
       finalCtaTitle: "Sigue la newsletter en LinkedIn",
       finalCtaDesc:
